@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jua&family=Gaegu:wght@400;700&family=Do+Hyeon&family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&family=Song+Myung&family=Hi+Melody&family=Gamja+Flower&family=Single+Day&family=Nanum+Brush+Script&family=Dongle:wght@300;400;700&family=Gugi&family=Kirang+Haerang&family=Sunflower:wght@300;500;700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square.css" rel="stylesheet">
 
@@ -91,6 +92,7 @@ input,textarea,select{font-family:inherit;font-size:16px}
   background:#F3E9DE;border:1px solid #EFE2D4;box-shadow:0 10px 26px rgba(140,90,75,.10)
 }
 #cv{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mediaSink{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 .stage-hint{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;gap:6px;padding:14px 10px;pointer-events:none;color:var(--ink-2);word-break:keep-all
@@ -318,6 +320,7 @@ input[type=range]{touch-action:pan-y}
 </head>
 
 <body>
+<div id="mediaSink" aria-hidden="true"></div>
 <div class="app">
   <header class="hdr">
     <div class="brand">
@@ -329,7 +332,7 @@ input[type=range]{touch-action:pan-y}
           <circle cx="8.6" cy="7.6" r="1.2" fill="#C87A65"/>
         </svg>
       </span>
-      <h1>유니 스튜디오</h1>
+      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v2</span></h1>
     </div>
     <label class="btn-add">＋ 사진·영상 넣기
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
@@ -595,35 +598,58 @@ let undoStack = [];
 const LATIN = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR','Helvetica Neue',Arial";
 const FONTS = [
   { id: 'Gowun Batang', label: '고운바탕', weight: 700, kind: 'serif', stack: "'Gowun Batang'," + LATIN + ",Georgia,serif" },
+  { id: 'Song Myung', label: '송명 명조', weight: 400, kind: 'serif', stack: "'Song Myung'," + LATIN + ",Georgia,serif" },
+  { id: 'Nanum Myeongjo', label: '나눔명조', weight: 800, kind: 'serif', stack: "'Nanum Myeongjo'," + LATIN + ",Georgia,serif" },
   { id: 'Jalnan', label: '잘난체', weight: 400, kind: 'sans', stack: "'Jalnan'," + LATIN + ",sans-serif" },
   { id: 'GmarketSans', label: 'G마켓 산스', weight: 700, kind: 'sans', stack: "'GmarketSans'," + LATIN + ",sans-serif" },
   { id: 'Pretendard', label: '프리텐다드', weight: 700, kind: 'sans', stack: "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR','Helvetica Neue',Arial,sans-serif" },
+  { id: 'IBM Plex Sans KR', label: 'IBM 플렉스', weight: 600, kind: 'sans', stack: "'IBM Plex Sans KR'," + LATIN + ",sans-serif" },
+  { id: 'Gowun Dodum', label: '고운돋움', weight: 400, kind: 'sans', stack: "'Gowun Dodum'," + LATIN + ",sans-serif" },
   { id: 'NanumSquare', label: '나눔스퀘어', weight: 800, kind: 'sans', stack: "'NanumSquare'," + LATIN + ",sans-serif" },
   { id: 'Jua', label: '배민 주아체', weight: 400, kind: 'sans', stack: "'Jua'," + LATIN + ",sans-serif" },
   { id: 'Cafe24Ssurround', label: '카페24 써라운드', weight: 400, kind: 'sans', stack: "'Cafe24Ssurround'," + LATIN + ",sans-serif" },
+  { id: 'Sunflower', label: '해바라기', weight: 700, kind: 'sans', stack: "'Sunflower'," + LATIN + ",sans-serif" },
+  { id: 'Dongle', label: '동글동글', weight: 700, kind: 'sans', stack: "'Dongle'," + LATIN + ",sans-serif" },
   { id: 'Nanum Gothic', label: '나눔고딕', weight: 800, kind: 'sans', stack: "'Nanum Gothic'," + LATIN + ",sans-serif" },
   { id: 'Black Han Sans', label: '검은고딕', weight: 400, kind: 'sans', stack: "'Black Han Sans'," + LATIN + ",sans-serif" },
+  { id: 'Gugi', label: '구기체', weight: 400, kind: 'sans', stack: "'Gugi'," + LATIN + ",sans-serif" },
+  { id: 'Kirang Haerang', label: '기랑해랑', weight: 400, kind: 'sans', stack: "'Kirang Haerang'," + LATIN + ",sans-serif" },
   { id: 'Nanum Pen Script', label: '나눔손글씨', weight: 400, kind: 'hand', stack: "'Nanum Pen Script'," + LATIN + ",cursive" },
-  { id: 'Gaegu', label: '개구체', weight: 700, kind: 'hand', stack: "'Gaegu'," + LATIN + ",cursive" },
+  { id: 'Gaegu', label: '개구체', weight: 400, kind: 'hand', stack: "'Gaegu'," + LATIN + ",cursive" },
+  { id: 'Hi Melody', label: '하이멜로디', weight: 400, kind: 'hand', stack: "'Hi Melody'," + LATIN + ",cursive" },
+  { id: 'Gamja Flower', label: '감자꽃', weight: 400, kind: 'hand', stack: "'Gamja Flower'," + LATIN + ",cursive" },
+  { id: 'Single Day', label: '싱글데이', weight: 400, kind: 'hand', stack: "'Single Day'," + LATIN + ",cursive" },
+  { id: 'Nanum Brush Script', label: '나눔붓글씨', weight: 400, kind: 'hand', stack: "'Nanum Brush Script'," + LATIN + ",cursive" },
   { id: 'Do Hyeon', label: '도현체', weight: 400, kind: 'sans', stack: "'Do Hyeon'," + LATIN + ",sans-serif" }
 ];
 const FONT_MAP = {};
 FONTS.forEach(f => { FONT_MAP[f.id] = f; });
 
 const GRADES = {
-  original: { label: '원본', emoji: '🌤', desc: '있는 그대로', filter: 'none', tint: null },
-  film: { label: '필름', emoji: '🎞', desc: '노란빛 아날로그', filter: 'sepia(.24) saturate(.92) contrast(1.04) brightness(1.03)', tint: 'rgba(214,170,110,.16)' },
-  warm: { label: '따뜻함', emoji: '🍑', desc: '살구빛 감성', filter: 'saturate(1.12) sepia(.10) brightness(1.04)', tint: 'rgba(255,168,92,.13)' },
-  vivid: { label: '선명함', emoji: '✨', desc: '쨍하고 맑게', filter: 'saturate(1.5) contrast(1.1)', tint: null },
-  mono: { label: '흑백', emoji: '🖤', desc: '조용한 흑백', filter: 'grayscale(1) contrast(1.06)', tint: null }
+  original: { label: '원본', emoji: '🌤', desc: '있는 그대로', filter: 'none', tint: null, sw: 'linear-gradient(135deg,#f6ece1,#d9c6b2)' },
+  film: { label: '필름 따뜻함', emoji: '🎞', desc: '노란빛 아날로그', filter: 'sepia(.24) saturate(.92) contrast(1.04) brightness(1.03)', tint: 'rgba(214,170,110,.16)', sw: 'linear-gradient(135deg,#f3dfc4,#c8a377)' },
+  warm: { label: '따뜻함', emoji: '🍑', desc: '살구빛 감성', filter: 'saturate(1.12) sepia(.10) brightness(1.04)', tint: 'rgba(255,168,92,.13)', sw: 'linear-gradient(135deg,#ffd7b8,#e79b6b)' },
+  vivid: { label: '선명함', emoji: '✨', desc: '쨍하고 맑게', filter: 'saturate(1.5) contrast(1.1)', tint: null, sw: 'linear-gradient(135deg,#9fe0c8,#5ea6e0)' },
+  clean: { label: '맑은 화사함', emoji: '🌼', desc: '밝고 깨끗하게', filter: 'saturate(1.06) brightness(1.09) contrast(1.02)', tint: null, sw: 'linear-gradient(135deg,#ffffff,#cfe6f7)' },
+  cool: { label: '파리 쿨톤', emoji: '🗼', desc: '차분한 블루 감성', filter: 'saturate(.9) contrast(1.06) brightness(1.02) hue-rotate(-10deg)', tint: 'rgba(110,140,180,.15)', sw: 'linear-gradient(135deg,#cfe0f2,#7f9cc0)' },
+  vintage: { label: '빈티지 페이드', emoji: '📷', desc: '바랜 필름 느낌', filter: 'sepia(.34) saturate(.8) contrast(.94) brightness(1.07)', tint: 'rgba(232,212,180,.2)', sw: 'linear-gradient(135deg,#efe0c8,#b9a893)' },
+  soft: { label: '차분한 무드', emoji: '🌾', desc: '채도를 낮춰 은은하게', filter: 'saturate(.68) contrast(1.03) brightness(1.03)', tint: 'rgba(150,160,170,.09)', sw: 'linear-gradient(135deg,#e6e2dc,#a8a49c)' },
+  noir: { label: '흑백 시네마', emoji: '🎬', desc: '진한 흑백 영화', filter: 'grayscale(1) contrast(1.3) brightness(.95)', tint: null, gray: true, sw: 'linear-gradient(135deg,#efefef,#2f2f2f)' },
+  mono: { label: '조용한 흑백', emoji: '🖤', desc: '부드러운 흑백', filter: 'grayscale(1) contrast(1.06)', tint: null, gray: true, sw: 'linear-gradient(135deg,#ddd,#777)' }
 };
 
 const TRANS = {
   none: { label: '없음', icon: '·', desc: '바로 다음 컷으로 넘어가요' },
   fade: { label: '페이드', icon: '🌫', desc: '부드럽게 겹쳐서 넘어가요' },
+  blur: { label: '부드러운 블러', icon: '🌁', desc: '흐려지며 사뿐히 바뀌어요' },
+  flash: { label: '화이트 플래시', icon: '✨', desc: '하얗게 번쩍하고 넘어가요' },
+  dip: { label: '크림 페이드', icon: '🍦', desc: '잠깐 크림색을 거쳐 가요' },
   zoomIn: { label: '부드러운 줌인', icon: '🔍', desc: '살짝 확대되며 등장해요' },
   zoomOut: { label: '부드러운 줌아웃', icon: '🔭', desc: '멀리서 가까이 다가와요' },
-  slide: { label: '슬라이드', icon: '➡️', desc: '옆으로 밀리며 바뀌어요' }
+  slide: { label: '옆으로 슬라이드', icon: '➡️', desc: '왼쪽으로 밀리며 바뀌어요' },
+  slideRight: { label: '반대로 슬라이드', icon: '⬅️', desc: '오른쪽으로 밀리며 바뀌어요' },
+  slideUp: { label: '위로 슬라이드', icon: '⬆️', desc: '아래에서 위로 올라와요' },
+  whip: { label: '휘리릭', icon: '💫', desc: '빠르게 흐르며 넘어가요' }
 };
 
 const SFX = [
@@ -663,6 +689,45 @@ const BGM_PRESETS = {
       { bass: 41, chord: [41, 45, 48, 53] }, { bass: 36, chord: [48, 52, 55, 59] },
       { bass: 38, chord: [50, 53, 57, 60] }, { bass: 34, chord: [46, 50, 53, 58] }
     ]
+  },
+  acoustic: {
+    label: '따뜻한 어쿠스틱', emoji: '🎸', desc: '손으로 뜯는 기타 감성', bpm: 84, style: 'acoustic',
+    bars: [
+      { bass: 40, chord: [52, 55, 59, 64] }, { bass: 45, chord: [52, 57, 60, 64] },
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 36, chord: [52, 55, 60, 64] }
+    ],
+    mel: [[64, 67, 71, 67], [69, 72, 76, 72], [65, 69, 72, 69], [64, 67, 71, 64]]
+  },
+  morning: {
+    label: '산뜻한 아침 햇살', emoji: '🌞', desc: '맑고 밝은 벨 소리', bpm: 100, style: 'morning',
+    bars: [
+      { bass: 43, chord: [55, 59, 62, 67] }, { bass: 38, chord: [50, 54, 57, 62] },
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 36, chord: [48, 52, 55, 60] }
+    ],
+    mel: [[79, 83, 86, 83], [74, 78, 81, 78], [77, 81, 84, 81], [72, 76, 79, 76]]
+  },
+  walk: {
+    label: '유럽 산책길', emoji: '🧺', desc: '가볍게 걸을 때 좋은 리듬', bpm: 108, style: 'walk',
+    bars: [
+      { bass: 45, chord: [57, 60, 64, 69] }, { bass: 41, chord: [53, 57, 60, 65] },
+      { bass: 43, chord: [55, 59, 62, 67] }, { bass: 38, chord: [50, 54, 57, 62] }
+    ],
+    mel: [[69, 72, 76, 72], [65, 69, 72, 69], [67, 71, 74, 71], [62, 65, 69, 65]]
+  },
+  unboxing: {
+    label: '경쾌한 언박싱', emoji: '📦', desc: '빠르고 신나는 리듬', bpm: 122, style: 'pop',
+    bars: [
+      { bass: 36, chord: [48, 52, 55, 60] }, { bass: 43, chord: [55, 59, 62, 67] },
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 38, chord: [50, 54, 57, 62] }
+    ],
+    mel: [[72, 76, 79, 84], [79, 83, 86, 91], [77, 81, 84, 89], [74, 78, 81, 86]]
+  },
+  ambient: {
+    label: '몽환적인 앰비언트', emoji: '🌌', desc: '구름 같은 잔잔한 소리', bpm: 56, style: 'ambient',
+    bars: [
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 43, chord: [55, 59, 62, 67] },
+      { bass: 36, chord: [48, 52, 55, 60] }, { bass: 38, chord: [50, 54, 57, 62] }
+    ]
   }
 };
 
@@ -686,29 +751,43 @@ const STYLE_PRESETS = [
 
 /* ── 오디오 엔진 ─────────────────────────────────────────────── */
 const A = {
-  ctx: null, master: null, dest: null, videoBus: null, bgmBus: null, sfxBus: null, voiceBus: null,
+  ctx: null, master: null, dest: null, videoBus: null, bgmBus: null, synthBus: null, sfxBus: null, voiceBus: null,
   init() {
     if (this.ctx) return this.ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     const ctx = new AC();
     this.ctx = ctx;
-    const master = ctx.createGain(); master.gain.value = 1;
+    // 마스터: 게인을 조금 낮춰 여유를 두고, 낮은 울림(highpass)·지지직하는 초고역(lowpass)을 정리한 뒤
+    // 컴프레서로 부드럽게 눌러 줍니다. (여러 소리가 겹쳐 1.0을 넘으면 찢어지는 잡음이 나요)
+    const master = ctx.createGain(); master.gain.value = .8;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 30; hp.Q.value = .6;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 12500; lp.Q.value = .4;
     const comp = ctx.createDynamicsCompressor();
     try {
-      comp.threshold.value = -10; comp.knee.value = 14; comp.ratio.value = 3.2;
-      comp.attack.value = .005; comp.release.value = .25;
+      comp.threshold.value = -14; comp.knee.value = 20; comp.ratio.value = 4;
+      comp.attack.value = .004; comp.release.value = .22;
     } catch (e) { }
-    master.connect(comp);
+    master.connect(hp); hp.connect(lp); lp.connect(comp);
     comp.connect(ctx.destination);
     this.dest = ctx.createMediaStreamDestination();
     comp.connect(this.dest);
     this.master = master;
     this.videoBus = ctx.createGain(); this.videoBus.gain.value = state.audio.videoVol;
-    this.bgmBus = ctx.createGain(); this.bgmBus.gain.value = state.audio.bgmVol;
     this.sfxBus = ctx.createGain(); this.sfxBus.gain.value = .9;
     this.voiceBus = ctx.createGain(); this.voiceBus.gain.value = state.audio.voiceVol;
-    [this.videoBus, this.bgmBus, this.sfxBus, this.voiceBus].forEach(n => n.connect(master));
+    // BGM 전용 통로: 내장 음악의 거친 고역을 깎고(로우패스) 겹치는 음을 살짝 눌러(컴프레서) 맑게
+    this.bgmBus = ctx.createGain(); this.bgmBus.gain.value = state.audio.bgmVol;
+    const bgmLP = ctx.createBiquadFilter(); bgmLP.type = 'lowpass'; bgmLP.frequency.value = 7800; bgmLP.Q.value = .3;
+    const bgmComp = ctx.createDynamicsCompressor();
+    try {
+      bgmComp.threshold.value = -20; bgmComp.knee.value = 24; bgmComp.ratio.value = 3;
+      bgmComp.attack.value = .008; bgmComp.release.value = .25;
+    } catch (e) { }
+    this.synthBus = ctx.createGain(); this.synthBus.gain.value = .9;
+    this.synthBus.connect(bgmLP); bgmLP.connect(bgmComp); bgmComp.connect(this.bgmBus);
+    this.bgmBus.connect(master);
+    [this.videoBus, this.sfxBus, this.voiceBus].forEach(n => n.connect(master));
     return ctx;
   },
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => { }); }
@@ -730,10 +809,16 @@ function routeEl(mediaEl, bus) {
 }
 function ensureRoutes() {
   A.init();
-  if (A.ctx) { A.videoBus.gain.value = state.audio.videoVol; A.voiceBus.gain.value = state.audio.voiceVol; A.bgmBus.gain.value = state.audio.bgmVol; }
+  if (A.ctx) { setBusGain(A.videoBus, state.audio.videoVol); setBusGain(A.voiceBus, state.audio.voiceVol); setBusGain(A.bgmBus, state.audio.bgmVol); }
   state.clips.forEach(c => { if (c.kind === 'video') routeEl(c.el, A.videoBus); });
   state.voices.forEach(v => routeEl(v.el, A.voiceBus));
   if (state.audio.file && state.audio.file.el) routeEl(state.audio.file.el, A.bgmBus);
+}
+/* 볼륨을 한 번에 바꾸면 '지직' 소리가 나서, 아주 짧게 부드럽게 따라가게 합니다. */
+function setBusGain(bus, v) {
+  if (!bus || !bus.gain) return;
+  try { bus.gain.setTargetAtTime(v, A.ctx ? A.ctx.currentTime : 0, .02); }
+  catch (e) { try { bus.gain.value = v; } catch (e2) { } }
 }
 
 /* 노이즈 */
@@ -834,84 +919,136 @@ function genStep(p, step) {
     }
     if (s === 0 || s === 8) out.push({ midi: ch.bass, dur: .85, inst: 'bass', gain: .19 });
     if (s % 2 === 1) out.push({ midi: 0, dur: .025, inst: 'hat', gain: .018 });
+  } else if (p.style === 'acoustic') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s === 0 || s === 6) out.push({ midi: ch.bass, dur: .9, inst: 'pluck', gain: .12 });
+    if (s === 8) out.push({ midi: ch.bass + 12, dur: .7, inst: 'pluck', gain: .08 });
+    const arp = { 2: 0, 4: 1, 7: 2, 10: 3, 13: 1 };
+    if (arp[s] !== undefined) out.push({ midi: ch.chord[arp[s]] + 12, dur: .8, inst: 'pluck', gain: .07 });
+    if (s === 0) out.push({ midi: mel[0], dur: 1.4, inst: 'piano', gain: .05 });
+    if (s === 8 && bar % 2 === 1) out.push({ midi: mel[2], dur: 1.1, inst: 'piano', gain: .045 });
+  } else if (p.style === 'morning') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s === 0 || s === 8) out.push({ midi: ch.bass, dur: .8, inst: 'bass', gain: .16 });
+    const mi = { 0: 0, 3: 1, 6: 2, 10: 3, 14: 1 }[s];
+    if (mi !== undefined) out.push({ midi: mel[mi], dur: .7, inst: 'bell', gain: .05 });
+    if (s % 2 === 0) out.push({ midi: ch.chord[(s / 2) % 4] + 12, dur: .25, inst: 'marimba', gain: .045 });
+    if (s === 4 || s === 12) out.push({ midi: 0, dur: .03, inst: 'hat', gain: .02 });
+  } else if (p.style === 'walk') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s === 0 || s === 8) out.push({ midi: ch.bass, dur: .5, inst: 'pluck', gain: .13 });
+    if (s === 4 || s === 12) out.push({ midi: ch.bass + 7, dur: .35, inst: 'pluck', gain: .07 });
+    if (s === 2 || s === 6 || s === 10 || s === 14) out.push({ midi: ch.chord[(s / 2) % 4] + 12, dur: .3, inst: 'marimba', gain: .055 });
+    if (s === 0 || s === 8) out.push({ midi: mel[0], dur: .9, inst: 'bell', gain: .035 });
+    if (s === 6 || s === 14) out.push({ midi: 0, dur: .03, inst: 'hat', gain: .02 });
+  } else if (p.style === 'pop') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s % 4 === 0) out.push({ midi: ch.bass, dur: .25, inst: 'bass', gain: .2 });
+    if (s === 4 || s === 12) out.push({ midi: 0, dur: .08, inst: 'clap', gain: .045 });
+    if (s % 2 === 1) out.push({ midi: 0, dur: .025, inst: 'hat', gain: .022 });
+    const mi = { 0: 0, 4: 1, 8: 2, 12: 3 }[s];
+    if (mi !== undefined) out.push({ midi: mel[mi], dur: .3, inst: 'marimba', gain: .07 });
+    if (s === 6 || s === 14) out.push({ midi: ch.chord[1] + 12, dur: .18, inst: 'pluck', gain: .05 });
+  } else if (p.style === 'ambient') {
+    if (s === 0) {
+      out.push({ midi: ch.bass, dur: 4.0, inst: 'pad', gain: .12 });
+      ch.chord.forEach((m, i) => out.push({ midi: m + 12, dur: 4.1, inst: 'pad', gain: .04, off: i * .12 }));
+    }
+    if (s === 5) out.push({ midi: ch.chord[2] + 24, dur: 2.4, inst: 'bell', gain: .04 });
+    if (s === 12) out.push({ midi: ch.chord[1] + 24, dur: 2.0, inst: 'bell', gain: .03 });
   }
   return out;
 }
 
+/* 한 음의 볼륨은 '무음 → 최고 → 무음'으로만 움직여야 해요.
+   시작·끝에서 볼륨이 갑자기 튀면 '틱' 소리가 나고, 여러 음이 겹쳐 1.0을 넘으면 지지직 잡음이 됩니다. */
+function noteEnv(ctx, bus, when, peak, hold, attack, shape) {
+  const g = ctx.createGain();
+  g.connect(bus);
+  const atk = Math.max(.005, attack || .01);
+  const h = Math.max(atk + .02, hold || .2);
+  const peakAt = when + atk, endAt = peakAt + h;
+  const p0 = Math.max(.00002, peak);
+  g.gain.setValueAtTime(0.00002, when);
+  g.gain.linearRampToValueAtTime(p0, peakAt);
+  if (shape === 'sustain') {
+    g.gain.setValueAtTime(p0, Math.max(peakAt + .001, endAt - Math.min(.55, h * .45)));
+    g.gain.linearRampToValueAtTime(0.00002, endAt);
+  } else if (shape === 'perc') {
+    g.gain.exponentialRampToValueAtTime(Math.max(.00002, p0 * .22), peakAt + h * .35);
+    g.gain.exponentialRampToValueAtTime(0.00002, endAt);
+  } else {
+    g.gain.exponentialRampToValueAtTime(Math.max(.00002, p0 * .42), peakAt + h * .5);
+    g.gain.exponentialRampToValueAtTime(0.00002, endAt);
+  }
+  return { g, endAt };
+}
+
 function scheduleNote(ev, when) {
   const ctx = A.ctx;
-  if (!ctx) return;
+  if (!ctx) return null;
   if (when < ctx.currentTime) when = ctx.currentTime + .02;
-  const g = ctx.createGain();
-  g.connect(A.bgmBus);
-  const oscs = [];
+  const bus = A.synthBus || A.bgmBus;
+  const oscs = [], gains = [];
   const mk = (type, freq, det) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; if (det) o.detune.value = det; oscs.push(o); return o; };
-  const stopAt = when + ev.dur + .4;
 
   if (ev.inst === 'bass') {
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur, .02, 'decay'); gains.push(e.g);
     const o = mk('sine', midiHz(ev.midi)), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 340;
-    o.connect(lp); lp.connect(g);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(ev.gain, when + .03);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + ev.dur);
-    o.start(when); o.stop(stopAt);
+    lp.type = 'lowpass'; lp.frequency.value = 320; lp.Q.value = .5;
+    o.connect(lp); lp.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06);
   } else if (ev.inst === 'piano') {
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.7, .008, 'decay'); gains.push(e.g);
     const o = mk('triangle', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 2600;
-    const g2 = ctx.createGain(); g2.gain.value = .22;
-    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(ev.gain, when + .008);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + ev.dur * 1.9);
-    o.start(when); o.stop(stopAt); o2.start(when); o2.stop(stopAt);
+    lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = .4;
+    const g2 = ctx.createGain(); g2.gain.value = .18;
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'pluck') {
-    const o = mk('sawtooth', midiHz(ev.midi)), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1700;
-    o.connect(lp); lp.connect(g);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(ev.gain, when + .006);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + ev.dur * 1.6);
-    o.start(when); o.stop(stopAt);
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.5, .007, 'decay'); gains.push(e.g);
+    const o = mk('triangle', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = .5;
+    const g2 = ctx.createGain(); g2.gain.value = .16;
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'bell') {
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur, .012, 'decay'); gains.push(e.g);
     const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2.01);
-    const g2 = ctx.createGain(); g2.gain.value = .25;
-    o.connect(g); o2.connect(g2); g2.connect(g);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(ev.gain, when + .01);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + ev.dur);
-    o.start(when); o.stop(stopAt); o2.start(when); o2.stop(stopAt);
+    const g2 = ctx.createGain(); g2.gain.value = .18;
+    o.connect(e.g); o2.connect(g2); g2.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'pad') {
-    const o = mk('sine', midiHz(ev.midi)), o2 = mk('triangle', midiHz(ev.midi), 6), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1100;
-    o.connect(lp); o2.connect(lp); lp.connect(g);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.linearRampToValueAtTime(ev.gain, when + .7);
-    g.gain.linearRampToValueAtTime(0.0001, when + ev.dur);
-    o.start(when); o.stop(stopAt); o2.start(when); o2.stop(stopAt);
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur, .8, 'sustain'); gains.push(e.g);
+    const o = mk('sine', midiHz(ev.midi)), o2 = mk('triangle', midiHz(ev.midi), 5), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1000; lp.Q.value = .3;
+    o.connect(lp); o2.connect(lp); lp.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'marimba') {
-    const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 4), g2 = ctx.createGain();
-    g2.gain.value = .12;
-    o.connect(g); o2.connect(g2); g2.connect(g);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(ev.gain, when + .005);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + ev.dur * 1.2);
-    o.start(when); o.stop(stopAt); o2.start(when); o2.stop(stopAt);
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.1, .006, 'perc'); gains.push(e.g);
+    const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 4);
+    const g2 = ctx.createGain(); g2.gain.value = .1;
+    o.connect(e.g); o2.connect(g2); g2.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'hat' || ev.inst === 'clap') {
+    const d = ev.inst === 'hat' ? .045 : .12;
+    const e = noteEnv(ctx, bus, when, ev.gain * (ev.inst === 'hat' ? .7 : 1), d, .004, 'perc'); gains.push(e.g);
     const s = ctx.createBufferSource(); s.buffer = noiseBuffer();
     const f = ctx.createBiquadFilter();
     f.type = ev.inst === 'hat' ? 'highpass' : 'bandpass';
-    f.frequency.value = ev.inst === 'hat' ? 7000 : 1400;
-    if (ev.inst === 'clap') f.Q.value = 1.2;
-    s.connect(f); f.connect(g);
-    const d = ev.inst === 'hat' ? .05 : .12;
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(ev.gain, when + .004);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + d);
-    s.start(when); s.stop(when + d + .05); oscs.push(s);
+    f.frequency.value = ev.inst === 'hat' ? 6200 : 1300;
+    if (ev.inst === 'clap') f.Q.value = 1.1;
+    s.connect(f);
+    if (ev.inst === 'hat') {
+      // 쨍한 잡음 대신 부드러운 '칫' 소리가 나도록 위쪽도 잘라 줍니다.
+      const lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 9000; lpf.Q.value = .4;
+      f.connect(lpf); lpf.connect(e.g);
+    } else { f.connect(e.g); }
+    s.start(when); s.stop(e.endAt + .06); oscs.push(s);
+  } else {
+    return null;
   }
-  g.gain.setValueAtTime(g.gain.value, stopAt);
-  return { nodes: oscs, stopAt };
+  return { nodes: oscs, gains, stopAt: when + ev.dur + .4 };
 }
 
 const Music = {
@@ -925,17 +1062,20 @@ const Music = {
     this.stop();
     this.preset = p; this.mode = mode; this.on = true;
     this.stepDur = 60 / p.bpm / 4;
-    this.anchorCtx = A.ctx.currentTime + .08;
+    this.anchorCtx = A.ctx.currentTime + .12;
     this.anchorMus = at;
     this.nextStep = Math.ceil(at / this.stepDur - 1e-6);
     this.tick();
-    this.timer = setInterval(() => this.tick(), 70);
+    this.timer = setInterval(() => this.tick(), 90);
   },
   tick() {
     if (!this.on || !A.ctx) return;
     const ctx = A.ctx, now = ctx.currentTime;
     const musNow = this.anchorMus + (now - this.anchorCtx);
-    const until = musNow + (document.hidden ? 1.6 : .8);
+    // 화면이 잠기거나 앱이 멈칫한 사이 예약이 밀리면, 지난 음들이 '지금'에 한꺼번에 몰려 지지직 소리가 나요.
+    // 그럴 때는 지난 음은 버리고 지금 지점부터 다시 이어 갑니다.
+    if (this.nextStep * this.stepDur < musNow - .3) this.nextStep = Math.ceil(musNow / this.stepDur);
+    const until = musNow + (document.hidden ? 2.4 : 1.1);
     let guard = 0;
     while (this.nextStep * this.stepDur < until && guard++ < 64) {
       const stepTime = this.nextStep * this.stepDur;
@@ -954,9 +1094,20 @@ const Music = {
   stop() {
     this.on = false;
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
-    const now = A.ctx ? A.ctx.currentTime : 0;
-    for (const v of this.voices) {
-      for (const n of v.nodes) { try { n.stop(now + .02); } catch (e) { } }
+    const ctx = A.ctx;
+    if (ctx) {
+      const now = ctx.currentTime, end = now + .07;
+      for (const v of this.voices) {
+        // 뚝 끊으면 '툭' 소리가 나요. 아주 짧게 볼륨을 내린 뒤에 정지합니다.
+        for (const gg of (v.gains || [])) {
+          try {
+            gg.gain.cancelScheduledValues(now);
+            gg.gain.setValueAtTime(Math.max(.00002, gg.gain.value), now);
+            gg.gain.exponentialRampToValueAtTime(.00002, end);
+          } catch (e) { }
+        }
+        for (const n of v.nodes) { try { n.stop(end + .02); } catch (e) { } }
+      }
     }
     this.voices = [];
   }
@@ -1201,7 +1352,7 @@ function drawGradeTint(grade, x, y, w, h) {
     cx.fillRect(x, y, w, h);
     cx.restore();
   }
-  if (grade === 'mono' && !supportsFilter) {
+  if (g.gray && !supportsFilter) {
     cx.save();
     cx.globalCompositeOperation = 'saturation';
     cx.fillStyle = '#808080';
@@ -1214,7 +1365,7 @@ function drawClip(clip, local, opt) {
   opt = opt || {};
   const alpha = opt.alpha == null ? 1 : opt.alpha;
   const scale = opt.scale == null ? 1 : opt.scale;
-  const dx = opt.dx || 0;
+  const dx = opt.dx || 0, dy = opt.dy || 0;
   if (!clip || !clip.el) return false;
   let el0 = clip.el;
   let ready = true;
@@ -1223,7 +1374,7 @@ function drawClip(clip, local, opt) {
   const sh = clip.kind === 'video' ? (el0.videoHeight || clip.sh || DH) : (el0.naturalHeight || clip.sh || DH);
   cx.save();
   cx.globalAlpha = alpha;
-  if (dx) cx.translate(dx, 0);
+  if (dx || dy) cx.translate(dx, dy);
   if (scale !== 1) { cx.translate(DW / 2, DH / 2); cx.scale(scale, scale); cx.translate(-DW / 2, -DH / 2); }
   cx.beginPath(); cx.rect(-2, -2, DW + 4, DH + 4); cx.clip();
   const fit = clip.fit === 'contain' ? 'contain' : 'cover';
@@ -1234,7 +1385,11 @@ function drawClip(clip, local, opt) {
   const x = (DW - w) / 2, y = (DH - h) / 2;
   if (fit === 'contain') { cx.fillStyle = '#F4EADC'; cx.fillRect(0, 0, DW, DH); }
   const grade = GRADES[clip.grade] || GRADES.original;
-  if (supportsFilter && grade.filter !== 'none') cx.filter = grade.filter;
+  if (supportsFilter) {
+    const base0 = grade.filter && grade.filter !== 'none' ? grade.filter : '';
+    const flt = (base0 + (opt.filter ? ' ' + opt.filter : '')).trim();
+    if (flt) cx.filter = flt;
+  }
   if (ready) { try { cx.drawImage(el0, x, y, w, h); } catch (e) { } }
   else { cx.fillStyle = '#EFE2D2'; cx.fillRect(0, 0, DW, DH); }
   cx.filter = 'none';
@@ -1259,6 +1414,17 @@ function drawFrame(t) {
     if (trans === 'fade') {
       drawClip(prev, prev.dur);
       drawClip(clip, local, { alpha: p });
+    } else if (trans === 'blur') {
+      drawClip(clip, local);
+      drawClip(prev, prev.dur, { alpha: 1 - p, filter: 'blur(' + (p * 26).toFixed(1) + 'px)' });
+    } else if (trans === 'flash') {
+      drawClip(p < .5 ? prev : clip, p < .5 ? prev.dur : local);
+      cx.save(); cx.globalAlpha = Math.sin(p * Math.PI) * .96;
+      cx.fillStyle = '#FFFDF8'; cx.fillRect(0, 0, DW, DH); cx.restore();
+    } else if (trans === 'dip') {
+      drawClip(p < .5 ? prev : clip, p < .5 ? prev.dur : local);
+      cx.save(); cx.globalAlpha = (1 - Math.abs(p - .5) * 2) * .9;
+      cx.fillStyle = '#F7EDE1'; cx.fillRect(0, 0, DW, DH); cx.restore();
     } else if (trans === 'zoomIn') {
       drawClip(prev, prev.dur);
       drawClip(clip, local, { alpha: p, scale: 1 + .16 * (1 - p) });
@@ -1268,6 +1434,15 @@ function drawFrame(t) {
     } else if (trans === 'slide') {
       drawClip(prev, prev.dur, { dx: -p * DW });
       drawClip(clip, local, { dx: (1 - p) * DW });
+    } else if (trans === 'slideRight') {
+      drawClip(prev, prev.dur, { dx: p * DW });
+      drawClip(clip, local, { dx: -(1 - p) * DW });
+    } else if (trans === 'slideUp') {
+      drawClip(prev, prev.dur, { dy: -p * DH });
+      drawClip(clip, local, { dy: (1 - p) * DH });
+    } else if (trans === 'whip') {
+      drawClip(prev, prev.dur, { dx: -p * DW * 1.15, filter: 'blur(' + (p * 13).toFixed(1) + 'px)' });
+      drawClip(clip, local, { dx: (1 - p) * DW * 1.15, filter: 'blur(' + ((1 - p) * 13).toFixed(1) + 'px)' });
     }
     return;
   }
@@ -1366,7 +1541,7 @@ function drawGuides() {
 
 function render() {
   if (!cx) return;
-  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.setTransform(RS, 0, 0, RS, 0, 0);
   cx.clearRect(0, 0, DW, DH);
   cx.fillStyle = '#F6ECE1'; cx.fillRect(0, 0, DW, DH);
   if (state.clips.length) drawFrame(clamp(state.playhead, 0, total));
@@ -1436,6 +1611,16 @@ function loadVideo(url) {
     v.preload = 'auto';
     v.muted = false;
     v.volume = 1;
+    v.controls = false;
+    // iOS Safari는 <video>가 문서에 붙어 있어야 프레임을 안정적으로 그려 줍니다(재생이 뚝뚝 끊기는 원인 중 하나).
+    try {
+      const sink = document.getElementById('mediaSink');
+      if (sink) {
+        v.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+        sink.appendChild(v);
+      }
+      v.disablePictureInPicture = true;
+    } catch (e) { }
     let done = false;
     const ok = () => { if (done) return; done = true; res(v); };
     v.onloadedmetadata = () => {
@@ -1551,7 +1736,8 @@ function syncMedia(t, live) {
       if (live) {
         if (v.paused) {
           try { v.currentTime = want; const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
-        } else if (Math.abs(v.currentTime - want) > .3) {
+        } else if (!v.seeking && Math.abs(v.currentTime - want) > .9) {
+          // 재생 중에는 원칙적으로 영상을 건드리지 않아요(끊김의 원인). 크게 어긋났을 때만 한 번 맞춥니다.
           try { v.currentTime = want; } catch (e) { }
         }
       } else {
@@ -1598,9 +1784,12 @@ function pauseAllMedia() {
 }
 
 /* ── 타임라인 그리기 ───────────────────────────────────────── */
+let PPS_CACHE = 0, PH = null, TL_VIEW_W = 0, TL_SCROLL_L = 0;
 function pps() {
+  if (PPS_CACHE) return PPS_CACHE;
   const avail = (el.tlScroll ? el.tlScroll.clientWidth : 340) - PAD * 2;
-  return clamp(avail / Math.max(total, 5), 22, 90);
+  PPS_CACHE = clamp(avail / Math.max(total, 5), 22, 90);
+  return PPS_CACHE;
 }
 function layoutLanes(items) {
   const lanes = [];
@@ -1626,6 +1815,7 @@ function scheduleTimeline() {
 }
 function refreshTimeline() {
   if (!el.tlInner) return;
+  PPS_CACHE = 0; TL_VIEW_W = 0;
   const p = pps();
   const avail = el.tlScroll.clientWidth || 340;
   const lanes = layoutLanes(state.overlays);
@@ -1669,26 +1859,28 @@ function refreshTimeline() {
   if (!state.clips.length) html += '<div class="tl-empty">위에서 사진·영상을 넣으면 여기에 컷이 생겨요</div>';
   html += '<div class="tl-playhead" id="tlPlayhead"><span class="ph-knob"></span></div>';
   el.tlInner.innerHTML = html;
+  PH = el.tlInner.querySelector('.tl-playhead');
+  TL_SCROLL_L = el.tlScroll ? el.tlScroll.scrollLeft : 0;
   updatePlayheadPos();
 }
 function updatePlayheadPos() {
-  const ph = document.getElementById('tlPlayhead');
-  if (!ph) return;
-  const p = pps();
-  const x = PAD + state.playhead * p;
-  ph.style.left = x + 'px';
+  if (!PH) PH = document.getElementById('tlPlayhead');
+  if (!PH) return;
+  const x = PAD + state.playhead * pps();
+  PH.style.left = x + 'px';
   if (state.playing || state.exporting) {
     const sc = el.tlScroll;
     if (sc) {
-      if (x > sc.scrollLeft + sc.clientWidth - 36) sc.scrollLeft = x - sc.clientWidth * .55;
-      else if (x < sc.scrollLeft + 10) sc.scrollLeft = Math.max(0, x - 40);
+      const cw = TL_VIEW_W || (TL_VIEW_W = sc.clientWidth || 340);
+      if (x > TL_SCROLL_L + cw - 36) { TL_SCROLL_L = x - cw * .55; sc.scrollLeft = TL_SCROLL_L; }
+      else if (x < TL_SCROLL_L + 10) { TL_SCROLL_L = Math.max(0, x - 40); sc.scrollLeft = TL_SCROLL_L; }
     }
   }
 }
 function updateHandleUI() {
   if (!el.delHandle) return;
   const o = selectedOverlay();
-  if (!o || state.exporting) { el.delHandle.hidden = true; return; }
+  if (!o || state.exporting || state.playing) { el.delHandle.hidden = true; return; }
   const h = handleWorldPos(o);
   const r = cv.getBoundingClientRect();
   const sr = el.stage.getBoundingClientRect();
@@ -1718,6 +1910,7 @@ function cacheDom() {
   cv = el.cv;
   cx = cv.getContext('2d');
   cv.width = DW; cv.height = DH;
+  RS = 1;
 }
 
 /* ── 토스트 / 되돌리기 ────────────────────────────────────── */
@@ -2108,14 +2301,14 @@ function openGradeSheet() {
   const c = needClip(); if (!c) return;
   const rows = Object.keys(GRADES).map(id => {
     const g = GRADES[id];
-    const sw = id === 'mono' ? 'linear-gradient(135deg,#ddd,#777)' : id === 'film' ? 'linear-gradient(135deg,#f3dfc4,#c8a377)' : id === 'warm' ? 'linear-gradient(135deg,#ffd7b8,#e79b6b)' : id === 'vivid' ? 'linear-gradient(135deg,#9fe0c8,#5ea6e0)' : 'linear-gradient(135deg,#f6ece1,#d9c6b2)';
+    const sw = g.sw || 'linear-gradient(135deg,#f6ece1,#d9c6b2)';
     return `<button class="opt${c.grade === id ? ' active' : ''}" data-grade="${id}">
       <span class="oi" style="background:${sw}"></span>
       <span class="ot"><span class="on">${g.label}</span><span class="od">${g.desc}</span></span>
       <span class="ocheck">${c.grade === id ? '✓' : ''}</span>
     </button>`;
   }).join('');
-  openSheet('색감 고르기', `<p class="sheet-desc">사진·영상 분위기를 한 번에 바꿔요.</p>${rows}`);
+  openSheet('색감 고르기', `<p class="sheet-desc">사진·영상 분위기를 한 번에 바꿔요. 물론 저장한 영상에도 그대로 담겨요.</p>${rows}`);
 }
 function openTransSheet() {
   const c = needClip(); if (!c) return;
@@ -2147,15 +2340,32 @@ function openLengthSheet() {
   });
   $('#lenOk', el.sheetBody).addEventListener('click', () => { closeSheet(); toast('길이를 바꿨어요 ⏱'); });
 }
+/* ── 프리뷰 해상도 ─────────────────────────────────────────── */
+// 재생할 때는 화면에 보이는 크기만큼만 그려서 부드럽게, 멈췄을 때·저장할 때는 1080×1920 원본으로 선명하게.
+let RS = 1;
+function previewScale() {
+  try {
+    const w = (cv.getBoundingClientRect().width || 360);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    return clamp(Math.round(w * dpr) / DW, .45, 1);
+  } catch (e) { return .6; }
+}
+function setRenderScale(k) {
+  k = clamp(k || 1, .45, 1);
+  RS = k;
+  const w = Math.round(DW * k), h = Math.round(DH * k);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  if (cx) cx.setTransform(RS, 0, 0, RS, 0, 0);
+}
 /* ── 재생 / 오디오 ────────────────────────────────────────── */
 let previewFile = false;
 function startAudio(from) {
   A.init(); A.resume();
   if (!A.ctx) return;
   ensureRoutes();
-  A.bgmBus.gain.value = state.audio.bgmVol;
-  A.videoBus.gain.value = state.audio.videoVol;
-  A.voiceBus.gain.value = state.audio.voiceVol;
+  setBusGain(A.bgmBus, state.audio.bgmVol);
+  setBusGain(A.videoBus, state.audio.videoVol);
+  setBusGain(A.voiceBus, state.audio.voiceVol);
   const f = state.audio.file;
   if (state.audio.preset !== 'none') {
     if (f && f.el) { try { f.el.pause(); } catch (e) { } }
@@ -2192,6 +2402,7 @@ function play() {
   if (previewFile) stopFilePreview();
   if (state.playhead >= total - .02) state.playhead = 0;
   state.playing = true;
+  setRenderScale(previewScale());
   state.anchorPerf = performance.now();
   state.anchorHead = state.playhead;
   el.playBtn.textContent = '❚❚';
@@ -2201,7 +2412,19 @@ function play() {
 }
 function playLoop() {
   if (!state.playing) return;
-  const t = state.anchorHead + (performance.now() - state.anchorPerf) / 1000;
+  const now = performance.now();
+  let t = state.anchorHead + (now - state.anchorPerf) / 1000;
+  // 재생 중인 영상이 있으면 '영상의 시계'를 따라갑니다.
+  // 매 프레임 video.currentTime을 다시 지정하면 iOS Safari는 키프레임부터 다시 풀어야 해서 화면이 뚝뚝 끊겨요.
+  const ci = clipIndexAt(state.playhead);
+  const cc = ci >= 0 ? state.clips[ci] : null;
+  if (cc && cc.kind === 'video') {
+    const v = cc.el;
+    if (!v.paused && !v.seeking && v.readyState >= 2) {
+      const vt = cc._start + clamp(v.currentTime - cc.start, 0, cc.dur);
+      if (Math.abs(vt - t) < 1.2) { t = vt; state.anchorHead = t; state.anchorPerf = now; }
+    }
+  }
   if (t >= total) {
     state.playhead = total;
     pause();
@@ -2217,6 +2440,7 @@ function pause() {
   state.playing = false;
   if (el.playBtn) { el.playBtn.textContent = '▶'; el.playBtn.classList.remove('playing'); }
   if (was) stopAudio();
+  setRenderScale(1);
   render();
 }
 function togglePlay() { if (state.playing) pause(); else play(); }
@@ -2385,6 +2609,7 @@ async function startExport() {
   if (state.playing) pause();
   stopPreview(); stopFilePreview();
   state.exporting = true;
+  setRenderScale(1);
   exportCancel = false;
   state.sel = null;
   el.delHandle.hidden = true;
@@ -2703,17 +2928,17 @@ function bindEvents() {
   el.bgmVol.addEventListener('input', () => {
     state.audio.bgmVol = +el.bgmVol.value / 100;
     el.bgmVolVal.textContent = el.bgmVol.value + '%';
-    if (A.bgmBus) A.bgmBus.gain.value = state.audio.bgmVol;
+    setBusGain(A.bgmBus, state.audio.bgmVol);
   });
   el.vidVol.addEventListener('input', () => {
     state.audio.videoVol = +el.vidVol.value / 100;
     el.vidVolVal.textContent = el.vidVol.value + '%';
-    if (A.videoBus) A.videoBus.gain.value = state.audio.videoVol;
+    setBusGain(A.videoBus, state.audio.videoVol);
   });
   el.voiceVol.addEventListener('input', () => {
     state.audio.voiceVol = +el.voiceVol.value / 100;
     el.voiceVolVal.textContent = el.voiceVol.value + '%';
-    if (A.voiceBus) A.voiceBus.gain.value = state.audio.voiceVol;
+    setBusGain(A.voiceBus, state.audio.voiceVol);
   });
   el.recBtn.addEventListener('click', toggleRecord);
   el.sfxGrid.addEventListener('click', e => {
@@ -2801,7 +3026,11 @@ function bindEvents() {
   window.addEventListener('pointermove', onTimelineMove, { passive: false });
   window.addEventListener('pointerup', () => { tlDrag = false; });
   window.addEventListener('pointercancel', () => { tlDrag = false; });
-  window.addEventListener('resize', () => { render(); });
+  window.addEventListener('resize', () => {
+    PPS_CACHE = 0; TL_VIEW_W = 0;
+    if (state.playing) setRenderScale(previewScale());
+    render();
+  });
   window.addEventListener('beforeunload', e => {
     if (state.clips.length && !state.exporting) { e.preventDefault(); e.returnValue = ''; }
   });
