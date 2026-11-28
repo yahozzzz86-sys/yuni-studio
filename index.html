@@ -21,6 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&family=Song+Myung&family=Hi+Melody&family=Gamja+Flower&family=Single+Day&family=Nanum+Brush+Script&family=Dongle:wght@300;400;700&family=Gugi&family=Kirang+Haerang&family=Sunflower:wght@300;500;700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Caveat:wght@400;700&family=DM+Serif+Display&family=Bebas+Neue&family=Playfair+Display:wght@700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
 
 <style>
 @font-face{font-family:'Jalnan';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff') format('woff');font-weight:400;font-display:swap;}
@@ -183,12 +184,17 @@ body.move-on .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .tl-inner{position:relative;min-width:100%;height:104px;padding:0}
 .tl-ruler{position:absolute;left:0;top:0;height:22px;right:0;border-bottom:1px solid #F3E9DE}
 .tl-ruler .tick{position:absolute;top:0;height:22px;border-left:1px solid #EADCCF;padding-left:3px;font-size:9px;line-height:22px;color:#B6A69A;font-variant-numeric:tabular-nums}
-.clip-block{position:absolute;top:26px;height:44px;border-radius:8px;overflow:hidden;background:#F3E7DA;border:1px solid #EBDcCE;box-shadow:0 1px 3px rgba(140,90,75,.10)}
+/* v3.0: 클립이 서로 딱 붙어 이어지도록 테두리·둥근 모서리를 없앴어요 (빈틈 0px).
+   구분선은 클립 '안쪽'에 1px 반투명 선으로만 그려서 실제 빈칸이 생기지 않습니다. */
+.clip-block{position:absolute;top:26px;height:44px;border-radius:0;overflow:hidden;background:#F3E7DA;border:0;
+  box-shadow:inset -1px 0 0 rgba(74,58,50,.22)}
+.clip-block.first{border-top-left-radius:7px;border-bottom-left-radius:7px}
+.clip-block.last{border-top-right-radius:7px;border-bottom-right-radius:7px}
 .clip-block .cb-thumb{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.95}
 .clip-block .cb-idx{position:absolute;left:4px;top:3px;font-size:9px;font-weight:800;color:#fff;background:rgba(70,45,35,.55);border-radius:5px;padding:1px 4px;line-height:1.3}
 .clip-block .cb-dur{position:absolute;left:4px;bottom:3px;font-size:8.5px;font-weight:700;color:#fff;background:rgba(70,45,35,.5);border-radius:4px;padding:0 3px;line-height:1.5}
 .clip-block .cb-trans{position:absolute;right:3px;top:3px;font-size:10px;background:rgba(255,253,250,.85);border-radius:5px;padding:0 3px;line-height:1.4}
-.clip-block.sel{border-color:var(--rose);box-shadow:0 0 0 2px rgba(200,122,101,.35)}
+.clip-block.sel{box-shadow:0 0 0 2px rgba(200,122,101,.45),inset -1px 0 0 rgba(74,58,50,.22)}
 .ov-bar{position:absolute;height:17px;border-radius:6px;font-size:9px;line-height:15px;padding:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
   background:#F7E1D8;color:#8C5A4B;border:1px solid #EFCFC2}
 .ov-bar.sticker{background:#EDE6F7;color:#6D5B8C;border-color:#DFD4F0}
@@ -294,17 +300,33 @@ input[type=range]:disabled{opacity:.4}
 .voice-item b{color:var(--ink);font-weight:700}
 .voice-play{width:26px;height:26px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--rose-deep);font-size:10px;flex:none}
 
-/* 프리셋 */
-.preset-row{display:grid;grid-template-columns:1fr;gap:7px}
-.preset-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line-2);background:var(--card-2);border-radius:13px;padding:10px 11px;text-align:left;transition:transform .12s,border-color .15s}
+/* 프리셋 (v3.0: 두 칸 카드 · 실제 스타일 미리보기) */
+.preset-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.preset-card{display:flex;flex-direction:column;gap:0;border:1px solid var(--line-2);background:var(--card-2);border-radius:13px;padding:0;text-align:left;overflow:hidden;transition:transform .12s,border-color .15s}
 .preset-card:active{transform:scale(.98)}
-.preset-card.active{border-color:var(--rose);background:#FFF6F1;box-shadow:0 0 0 2px rgba(200,122,101,.12)}
-.preset-card .pc-prev{flex:none;width:78px;height:44px;border-radius:9px;display:grid;place-items:center;overflow:hidden;background:#FFF8F1;border:1px solid #F2E7DA}
-.preset-card .pc-prev span{font-size:13px;line-height:1.1;letter-spacing:-.4px;white-space:nowrap}
-.preset-card .pc-txt{flex:1;min-width:0}
-.preset-card .pc-name{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
-.preset-card .pc-desc{font-size:10px;color:var(--ink-3);margin-top:2px}
-.preset-card .pc-go{font-size:10px;font-weight:800;color:var(--rose-deep);background:var(--rose-soft);border-radius:7px;padding:4px 7px}
+.preset-card.active{border-color:var(--rose);background:#FFF6F1;box-shadow:0 0 0 2px rgba(200,122,101,.16)}
+.preset-card .pc-prev{width:100%;height:50px;display:grid;place-items:center;overflow:hidden;background:#FFF8F1;border-bottom:1px solid #F2E7DA;padding:0 4px}
+.preset-card .pc-prev span{font-size:12px;line-height:1.15;letter-spacing:-.4px;white-space:nowrap;display:inline-block;text-align:center}
+.preset-card .pc-txt{padding:7px 8px 8px;min-width:0}
+.preset-card .pc-name{font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.3px;line-height:1.25}
+.preset-card .pc-desc{font-size:9px;color:var(--ink-3);margin-top:2px;line-height:1.3}
+.preset-card .pc-go{display:none}
+
+/* 자막 등장 모션 */
+.motion-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mo-btn{border:1px solid var(--line-2);background:var(--card-2);border-radius:11px;padding:9px 4px;font-size:11px;font-weight:700;color:var(--ink-2);letter-spacing:-.3px;transition:background .14s,border-color .14s,color .14s,transform .1s}
+.mo-btn:active{transform:scale(.95)}
+.mo-btn.active{background:var(--rose-soft);border-color:var(--rose-line);color:var(--rose-deep);box-shadow:0 0 0 2px rgba(200,122,101,.10)}
+.mo-btn:disabled{opacity:.4}
+
+/* 특수문자 빠른 삽입 */
+.emoji-row{display:flex;flex-wrap:wrap;gap:6px}
+.emo-btn{border:1px solid var(--line-2);background:var(--card-2);border-radius:9px;padding:6px 8px;font-size:12px;line-height:1.2;color:var(--ink);transition:transform .1s,background .14s}
+.emo-btn:active{transform:scale(.93);background:var(--rose-soft)}
+
+/* 색 고르기 한 줄 (외곽선·그림자) */
+.dot-pick{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--ink-3)}
+.dot-pick input[type=color]{width:26px;height:24px;border:1px solid var(--line-2);border-radius:7px;background:#fff;padding:2px}
 
 /* 시트/모달 */
 .mask{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(74,58,50,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -369,7 +391,7 @@ input[type=range]{touch-action:pan-y}
           <circle cx="8.6" cy="7.6" r="1.2" fill="#C87A65"/>
         </svg>
       </span>
-      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v2.3</span></h1>
+      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v3.0</span></h1>
     </div>
     <label class="btn-add">＋ 사진·영상 넣기
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
@@ -445,6 +467,10 @@ input[type=range]{touch-action:pan-y}
           <div class="row" style="margin:6px 0 2px"><span class="sec-title" style="margin:0">사라지는 시간</span><span class="val" id="endVal">3.0s</span></div>
           <input type="range" id="endRange" min="0" max="10" step="0.1" value="3">
         </div>
+        <div class="sec">
+          <div class="sec-title">특수문자·이모티콘 <span class="mini">누르면 자막에 쏙 들어가요</span></div>
+          <div class="emoji-row" id="emojiRow"></div>
+        </div>
         <div class="btn-row">
           <button class="btn primary" id="addSub">✏️ 자막 넣기</button>
           <button class="btn ghost danger" id="delSub">이 자막 지우기</button>
@@ -505,14 +531,39 @@ input[type=range]{touch-action:pan-y}
             <button class="chip" data-bg="highlighter">형광펜</button>
             <button class="chip" data-bg="pill">둥근 알약</button>
             <button class="chip" data-bg="memo">메모지</button>
+            <button class="chip" data-bg="label">라벨 박스</button>
+            <button class="chip" data-bg="creambox">크림 박스</button>
           </div>
           <div class="swatch-row" id="bgColorRow" style="margin-top:9px"></div>
         </div>
         <div class="sec">
-          <div class="chip-row">
+          <div class="sec-title">자막 등장 모션 <span class="mini">미리보기·저장 모두 적용</span></div>
+          <div class="motion-grid" id="motionRow"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-title">자막 다듬기 <span class="mini">선택한 자막에 적용</span></div>
+          <div class="chip-row" style="margin-bottom:8px">
             <button class="chip" id="outlineToggle">🖌 외곽선</button>
             <button class="chip" id="shadowToggle">🌤 그림자</button>
           </div>
+          <div class="row" style="margin:2px 0 0"><span class="hint" style="margin:0">외곽선 색</span>
+            <label class="dot-pick">고르기 <input type="color" id="outlineColor" value="#FFFDF7"></label>
+          </div>
+          <div class="row" style="margin:4px 0 2px"><span class="hint" style="margin:0">외곽선 굵기</span><span class="val" id="outlineWVal">12</span></div>
+          <input type="range" id="outlineW" min="0" max="40" step="1" value="12">
+          <div class="row" style="margin:6px 0 0"><span class="hint" style="margin:0">그림자 색</span>
+            <label class="dot-pick">고르기 <input type="color" id="shadowColor" value="#5A3C28"></label>
+          </div>
+          <div class="row" style="margin:4px 0 2px"><span class="hint" style="margin:0">그림자 강도</span><span class="val" id="shadowStrVal">50</span></div>
+          <input type="range" id="shadowStr" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="sec">
+          <div class="row" style="margin:0 0 2px"><span class="sec-title" style="margin:0">투명도</span><span class="val" id="opacityVal">100%</span></div>
+          <input type="range" id="textOpacity" min="10" max="100" step="1" value="100">
+          <div class="row" style="margin:8px 0 2px"><span class="sec-title" style="margin:0">줄 간격</span><span class="val" id="lineHeightVal">126%</span></div>
+          <input type="range" id="lineHeight" min="90" max="200" step="2" value="126">
+          <div class="row" style="margin:8px 0 2px"><span class="sec-title" style="margin:0">자간</span><span class="val" id="spacingVal">0</span></div>
+          <input type="range" id="letterSpacing" min="-8" max="24" step="1" value="0">
         </div>
         <p class="hint" id="styleHint">자막을 선택하면 색과 배경을 바꿀 수 있어요.</p>
       </div>
@@ -637,7 +688,8 @@ const state = {
   playhead: 0, playing: false, exporting: false,
   sel: null,
   audio: { preset: 'none', bgmVol: .5, videoVol: .8, voiceVol: .9, file: null },
-  snap: null
+  snap: null,
+  motionPreview: false        // 모션 미리보기 중에는 영상 싱크를 건너뜁니다
 };
 let total = 0;
 let undoStack = [];
@@ -668,7 +720,13 @@ const FONTS = [
   { id: 'Gamja Flower', label: '감자꽃', weight: 400, kind: 'hand', stack: "'Gamja Flower'," + LATIN + ",cursive" },
   { id: 'Single Day', label: '싱글데이', weight: 400, kind: 'hand', stack: "'Single Day'," + LATIN + ",cursive" },
   { id: 'Nanum Brush Script', label: '나눔붓글씨', weight: 400, kind: 'hand', stack: "'Nanum Brush Script'," + LATIN + ",cursive" },
-  { id: 'Do Hyeon', label: '도현체', weight: 400, kind: 'sans', stack: "'Do Hyeon'," + LATIN + ",sans-serif" }
+  { id: 'Do Hyeon', label: '도현체', weight: 400, kind: 'sans', stack: "'Do Hyeon'," + LATIN + ",sans-serif" },
+  /* v3.0: 영문 감성 폰트 (한글은 자연스럽게 한글 폰트로 대체) */
+  { id: 'Poppins', label: 'Poppins', weight: 600, kind: 'latin', stack: "'Poppins'," + LATIN + ",sans-serif" },
+  { id: 'Caveat', label: 'Caveat 손글씨', weight: 700, kind: 'latin', stack: "'Caveat'," + LATIN + ",cursive" },
+  { id: 'DM Serif Display', label: 'DM 세리프', weight: 400, kind: 'latin', stack: "'DM Serif Display'," + LATIN + ",Georgia,serif" },
+  { id: 'Bebas Neue', label: 'Bebas Neue', weight: 400, kind: 'latin', stack: "'Bebas Neue'," + LATIN + ",sans-serif" },
+  { id: 'Playfair Display', label: 'Playfair', weight: 700, kind: 'latin', stack: "'Playfair Display'," + LATIN + ",Georgia,serif" }
 ];
 const FONT_MAP = {};
 FONTS.forEach(f => { FONT_MAP[f.id] = f; });
@@ -776,14 +834,79 @@ const BGM_PRESETS = {
       { bass: 41, chord: [53, 57, 60, 65] }, { bass: 43, chord: [55, 59, 62, 67] },
       { bass: 36, chord: [48, 52, 55, 60] }, { bass: 38, chord: [50, 54, 57, 62] }
     ]
+  },
+  /* ── v3.0 추가 트랙 (같은 신스·같은 noteEnv·같은 로우패스/컴프레서를 그대로 씁니다) ── */
+  loFiChill: {
+    label: '로파이 칠', emoji: '🎧', desc: '비 오는 창가 로파이', bpm: 70, style: 'chill',
+    bars: [
+      { bass: 41, chord: [53, 57, 60, 64] }, { bass: 38, chord: [50, 53, 57, 62] },
+      { bass: 45, chord: [57, 60, 64, 67] }, { bass: 36, chord: [48, 52, 55, 59] }
+    ],
+    mel: [[72, 76, 79, 76], [69, 74, 77, 74], [76, 79, 84, 79], [72, 76, 79, 71]]
+  },
+  loFiVlog: {
+    label: '로파이 브이로그', emoji: '🌆', desc: '데일리 브이로그 로파이', bpm: 84, style: 'lofiVlog',
+    bars: [
+      { bass: 36, chord: [48, 52, 55, 60] }, { bass: 41, chord: [53, 57, 60, 65] },
+      { bass: 43, chord: [55, 59, 62, 67] }, { bass: 38, chord: [50, 54, 57, 62] }
+    ],
+    mel: [[72, 76, 79, 84], [77, 81, 84, 89], [79, 83, 86, 91], [74, 78, 81, 86]]
+  },
+  jazzCafe: {
+    label: '재즈 카페', emoji: '🎷', desc: '커피 향 나는 재즈', bpm: 92, style: 'jazz',
+    bars: [
+      { bass: 38, chord: [50, 53, 57, 60] }, { bass: 43, chord: [55, 58, 62, 65] },
+      { bass: 41, chord: [53, 57, 60, 64] }, { bass: 36, chord: [48, 52, 55, 59] }
+    ],
+    mel: [[74, 77, 81, 86], [79, 82, 86, 89], [77, 81, 84, 88], [72, 76, 79, 84]]
+  },
+  winterPixel: {
+    label: '겨울 픽셀', emoji: '❄️', desc: '포근한 겨울 피아노', bpm: 76, style: 'winter',
+    bars: [
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 36, chord: [48, 52, 55, 60] },
+      { bass: 43, chord: [55, 59, 62, 67] }, { bass: 38, chord: [50, 54, 57, 62] }
+    ],
+    mel: [[79, 84, 88, 84], [76, 81, 84, 81], [83, 86, 91, 86], [78, 81, 86, 81]]
+  },
+  cookingDay: {
+    label: '요리하는 날', emoji: '🍳', desc: '경쾌한 주방 리듬', bpm: 116, style: 'cooking',
+    bars: [
+      { bass: 36, chord: [48, 52, 55, 60] }, { bass: 43, chord: [55, 59, 62, 67] },
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 38, chord: [50, 54, 57, 62] }
+    ],
+    mel: [[84, 88, 91, 88], [91, 95, 98, 95], [89, 93, 96, 93], [86, 90, 93, 90]]
+  },
+  sweetOrgel: {
+    label: '달콤한 오르골', emoji: '🍬', desc: '오르골 같은 자장가', bpm: 88, style: 'orgel',
+    bars: [
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 38, chord: [50, 53, 57, 62] },
+      { bass: 45, chord: [57, 60, 64, 69] }, { bass: 36, chord: [48, 52, 55, 60] }
+    ],
+    mel: [[84, 88, 91, 96], [81, 86, 89, 93], [88, 91, 96, 100], [84, 88, 91, 96]]
+  },
+  rainyDay: {
+    label: '비 오는 날', emoji: '🌧', desc: '잔잔한 빗소리 무드', bpm: 58, style: 'rain',
+    bars: [
+      { bass: 38, chord: [50, 53, 57, 62] }, { bass: 41, chord: [53, 57, 60, 65] },
+      { bass: 36, chord: [48, 52, 55, 60] }, { bass: 43, chord: [55, 59, 62, 67] }
+    ]
+  },
+  sunsetWalk: {
+    label: '노을 산책', emoji: '🌇', desc: '따뜻한 기타 산책길', bpm: 104, style: 'sunset',
+    bars: [
+      { bass: 40, chord: [52, 55, 59, 64] }, { bass: 45, chord: [52, 57, 60, 64] },
+      { bass: 41, chord: [53, 57, 60, 65] }, { bass: 36, chord: [52, 55, 60, 64] }
+    ],
+    mel: [[64, 67, 71, 67], [69, 72, 76, 72], [65, 69, 72, 69], [64, 67, 71, 64]]
   }
 };
 
+/* 1초 만에 예쁘게 — v3.0 프리셋 12종 (v2.3의 3종 + 캡처에서 보던 스타일) */
 const STYLE_PRESETS = [
   {
     id: 'insta', label: '인스타 감성 명조', desc: '고운바탕 · 은은한 그림자',
     font: 'Gowun Batang', preview: '감성 자막',
-    style: { font: 'Gowun Batang', weight: 700, size: 74, color: '#4A3A32', bg: 'none', outline: false, shadow: true, bgColor: '#FFF3DC' }
+    style: { font: 'Gowun Batang', weight: 700, size: 74, color: '#4A3A32', bg: 'none', outline: false, shadow: true, shadowColor: '#5A3C28', shadowStr: 55, bgColor: '#FFF3DC' }
   },
   {
     id: 'tube', label: '유튜브 형광펜', desc: 'G마켓 산스 · 노란 형광펜',
@@ -794,8 +917,74 @@ const STYLE_PRESETS = [
     id: 'memo', label: '베이지 메모지', desc: '잘난체 · 크림 메모지',
     font: 'Jalnan', preview: '메모지',
     style: { font: 'Jalnan', weight: 400, size: 64, color: '#6B4A3A', bg: 'memo', outline: false, shadow: false, bgColor: '#FFF3DC' }
+  },
+  {
+    id: 'blackLabel', label: '블랙 라벨', desc: '검은 박스 + 흰 글씨',
+    font: 'Pretendard', preview: '블랙 라벨',
+    style: { font: 'Pretendard', weight: 700, size: 72, color: '#FFFFFF', bg: 'label', bgColor: '#161314', outline: false, shadow: false, radius: 14 }
+  },
+  {
+    id: 'whiteLabel', label: '화이트 라벨', desc: '흰 박스 + 테두리',
+    font: 'Pretendard', preview: '화이트 라벨',
+    style: { font: 'Pretendard', weight: 700, size: 72, color: '#1B1613', bg: 'label', bgColor: '#FFFFFF', boxBorder: '#241C17', outline: false, shadow: false, radius: 14 }
+  },
+  {
+    id: 'pinkLabel', label: '핑크 형광펜', desc: '핫핑크 박스 · 흰 글씨',
+    font: 'GmarketSans', preview: '핑크 라벨',
+    style: { font: 'GmarketSans', weight: 700, size: 76, color: '#FFFFFF', bg: 'label', bgColor: '#FF5C86', outline: false, shadow: false, radius: 20 }
+  },
+  {
+    id: 'skyLabel', label: '스카이블루 형광펜', desc: '파스텔 하늘 박스',
+    font: 'Pretendard', preview: '스카이 라벨',
+    style: { font: 'Pretendard', weight: 700, size: 74, color: '#123A5A', bg: 'label', bgColor: '#BFE3FB', outline: false, shadow: false, radius: 20 }
+  },
+  {
+    id: 'sky3d', label: '입체 하늘 그림자', desc: '흰 글씨 + 블루 입체',
+    font: 'GmarketSans', preview: '입체 하늘',
+    style: { font: 'GmarketSans', weight: 700, size: 82, color: '#FFFFFF', bg: 'none', outline: true, outlineColor: '#2E6BD6', outlineW: 9, shadow: true, shadowColor: '#1B4B8F', shadowStr: 40, extrude: 5, extrudeColor: '#1B4B8F' }
+  },
+  {
+    id: 'yellowBox', label: '따뜻한 옐로우 박스', desc: '노랑 박스 · 갈색 글씨',
+    font: 'Jua', preview: '옐로우 박스',
+    style: { font: 'Jua', weight: 400, size: 70, color: '#4A2E1B', bg: 'label', bgColor: '#FFE07A', outline: false, shadow: false, radius: 18 }
+  },
+  {
+    id: 'cleanWhite', label: '투명 흰 글씨 + 외곽선', desc: '배경 없이 또렷하게',
+    font: 'Pretendard', preview: '흰 글씨',
+    style: { font: 'Pretendard', weight: 700, size: 74, color: '#FFFFFF', bg: 'none', outline: true, outlineColor: '#141210', outlineW: 12, shadow: true, shadowColor: '#000000', shadowStr: 45 }
+  },
+  {
+    id: 'creamCaption', label: '미니멀 크림 캡션', desc: '은은한 크림 박스 · 명조',
+    font: 'Gowun Batang', preview: '크림 캡션',
+    style: { font: 'Gowun Batang', weight: 700, size: 68, color: '#6B4A34', bg: 'creambox', bgColor: 'rgba(250,243,232,.86)', outline: false, shadow: false, radius: 22, lineH: 1.34 }
+  },
+  {
+    id: 'neonNight', label: '네온 밤', desc: '어두운 박스 · 시안 빛',
+    font: 'Poppins', preview: 'NEON',
+    style: { font: 'Poppins', weight: 600, size: 72, color: '#DFF6FF', bg: 'label', bgColor: 'rgba(18,20,32,.82)', outline: false, shadow: true, shadowColor: '#5FD3FF', shadowStr: 80, radius: 18 }
   }
 ];
+
+/* 자막 등장 모션 9종 */
+const MOTIONS = [
+  { id: 'none', label: '없음' },
+  { id: 'elastic', label: '쫀득 등장' },
+  { id: 'soft', label: '살포시 등장' },
+  { id: 'slam', label: '쾅 등장' },
+  { id: 'pop', label: '팝' },
+  { id: 'slideUp', label: '아래에서 슥' },
+  { id: 'rise', label: '올라오기' },
+  { id: 'type', label: '글자 톡톡' },
+  { id: 'slideLeft', label: '왼쪽 슬라이드' }
+];
+const MOTION_MAP = {};
+MOTIONS.forEach(m => { MOTION_MAP[m.id] = m; });
+
+/* 특수문자 · 이모티콘 빠른 삽입 */
+const QUICK_EMOJI = ['★', '☆', '✦', '✧', '♡', '♥', '*.°☆ ☆°.*', '(*ˊᗜˋ*)', '·°✦ ✦°·', '☾', '☁', '✿', '( ˶ˆ ᗜ ˆ˵ )'];
+
+/* 자막 전체 불투명도 기본값 등 */
+const TEXT_DEFAULT = { opacity: 100, lineH: 1.26, spacing: 0, motion: 'none' };
 
 /* ── 오디오 엔진 ─────────────────────────────────────────────── */
 const A = {
@@ -1035,6 +1224,68 @@ function genStep(p, step) {
     }
     if (s === 5) out.push({ midi: ch.chord[2] + 24, dur: 2.4, inst: 'bell', gain: .04 });
     if (s === 12) out.push({ midi: ch.chord[1] + 24, dur: 2.0, inst: 'bell', gain: .03 });
+  } else if (p.style === 'chill') {
+    if (s === 0) out.push({ midi: ch.bass, dur: 2.0, inst: 'bass', gain: .26 });
+    if (s === 10) out.push({ midi: ch.bass + 12, dur: .9, inst: 'bass', gain: .12 });
+    const arp = { 3: 0, 7: 1, 11: 2 };
+    if (arp[s] !== undefined) out.push({ midi: ch.chord[arp[s]] + 12, dur: .7, inst: 'piano', gain: .1 });
+    if (s === 14 && bar % 2 === 1) out.push({ midi: ch.chord[3] + 24, dur: 1.3, inst: 'bell', gain: .04 });
+    if (s === 4 || s === 12) out.push({ midi: 0, dur: .04, inst: 'hat', gain: .03 });
+  } else if (p.style === 'lofiVlog') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s === 0 || s === 8) out.push({ midi: ch.bass, dur: .9, inst: 'bass', gain: .24 });
+    if (s === 2 || s === 6 || s === 10 || s === 14) out.push({ midi: ch.chord[(s / 2) % 4] + 12, dur: .45, inst: 'piano', gain: .085 });
+    const mi = { 0: 0, 5: 1, 9: 2, 13: 3 }[s];
+    if (mi !== undefined) out.push({ midi: mel[mi], dur: .5, inst: 'piano', gain: .055 });
+    if (s % 4 === 2) out.push({ midi: 0, dur: .03, inst: 'hat', gain: .022 });
+  } else if (p.style === 'jazz') {
+    const mel = p.mel[bar % p.mel.length];
+    const walk = { 0: ch.bass, 4: ch.bass + 5, 8: ch.bass + 7, 12: ch.bass + 11 };
+    if (walk[s] !== undefined) out.push({ midi: walk[s], dur: .55, inst: 'bass', gain: .2 });
+    if (s === 2 || s === 6 || s === 10 || s === 14) out.push({ midi: ch.chord[(s / 2) % 4] + 12, dur: .32, inst: 'piano', gain: .07 });
+    const mi = { 1: 0, 7: 1, 11: 2, 15: 3 }[s];
+    if (mi !== undefined) out.push({ midi: mel[mi], dur: .6, inst: 'piano', gain: .05 });
+    if (s % 4 === 2) out.push({ midi: 0, dur: .03, inst: 'hat', gain: .018 });
+  } else if (p.style === 'winter') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s === 0) {
+      out.push({ midi: ch.bass, dur: 3.6, inst: 'pad', gain: .1 });
+      ch.chord.forEach((m, i) => out.push({ midi: m + 12, dur: 3.7, inst: 'pad', gain: .032, off: i * .04 }));
+    }
+    const mi = { 0: 0, 4: 1, 8: 2, 12: 1 }[s];
+    if (mi !== undefined) out.push({ midi: mel[mi], dur: 1.2, inst: 'bell', gain: .045 });
+    if (s === 6 || s === 14) out.push({ midi: ch.chord[3] + 26, dur: 1.4, inst: 'bell', gain: .028 });
+  } else if (p.style === 'cooking') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s % 4 === 0) out.push({ midi: ch.bass, dur: .28, inst: 'bass', gain: .21 });
+    const mi = { 0: 0, 2: 1, 4: 2, 6: 3, 8: 2, 10: 1, 12: 0, 14: 1 }[s];
+    if (mi !== undefined) out.push({ midi: mel[mi], dur: .26, inst: 'marimba', gain: .06 });
+    if (s === 4 || s === 12) out.push({ midi: 0, dur: .08, inst: 'clap', gain: .04 });
+    if (s % 2 === 1) out.push({ midi: 0, dur: .025, inst: 'hat', gain: .018 });
+    if (s === 6 || s === 14) out.push({ midi: ch.chord[1] + 12, dur: .2, inst: 'pluck', gain: .045 });
+  } else if (p.style === 'orgel') {
+    const mel = p.mel[bar % p.mel.length];
+    const mi = { 0: 0, 3: 1, 6: 2, 8: 3, 11: 2, 14: 1 }[s];
+    if (mi !== undefined) out.push({ midi: mel[mi], dur: .85, inst: 'bell', gain: .045 });
+    if (s === 0 || s === 8) out.push({ midi: ch.bass, dur: .7, inst: 'bass', gain: .12 });
+    if (s === 4 || s === 12) out.push({ midi: ch.chord[1] + 24, dur: .9, inst: 'bell', gain: .026 });
+  } else if (p.style === 'rain') {
+    if (s === 0) {
+      out.push({ midi: ch.bass, dur: 3.9, inst: 'pad', gain: .09 });
+      ch.chord.forEach((m, i) => out.push({ midi: m + 12, dur: 4.0, inst: 'pad', gain: .03, off: i * .1 }));
+    }
+    if (s === 7) out.push({ midi: ch.chord[2] + 12, dur: 1.6, inst: 'piano', gain: .04 });
+    if (s === 13) out.push({ midi: ch.chord[2] + 24, dur: 2.2, inst: 'bell', gain: .026 });
+    if (s === 2 || s === 10) out.push({ midi: 0, dur: .03, inst: 'hat', gain: .012 });
+  } else if (p.style === 'sunset') {
+    const mel = p.mel[bar % p.mel.length];
+    if (s === 0 || s === 6) out.push({ midi: ch.bass, dur: .85, inst: 'pluck', gain: .12 });
+    if (s === 8) out.push({ midi: ch.bass + 12, dur: .7, inst: 'pluck', gain: .075 });
+    const arp = { 2: 0, 4: 1, 7: 2, 10: 3, 13: 1 };
+    if (arp[s] !== undefined) out.push({ midi: ch.chord[arp[s]] + 12, dur: .75, inst: 'pluck', gain: .06 });
+    if (s === 0) out.push({ midi: mel[0], dur: 1.3, inst: 'piano', gain: .045 });
+    if (s === 8 && bar % 2 === 1) out.push({ midi: mel[2], dur: 1.0, inst: 'piano', gain: .04 });
+    if (s === 6 || s === 14) out.push({ midi: 0, dur: .03, inst: 'hat', gain: .018 });
   }
   return out;
 }
@@ -1375,6 +1626,16 @@ function detectFilter() {
   } catch (e) { return false; }
 }
 
+/* 자간(letter-spacing): 최신 사파리·크롬은 캔버스가 자체 지원하고,
+   지원하지 않는 브라우저에서는 글자별로 직접 그려서 똑같이 보이게 합니다. */
+const LS_OK = (() => {
+  try { const c = document.createElement('canvas').getContext('2d'); c.letterSpacing = '3px'; return c.letterSpacing === '3px'; } catch (e) { return false; }
+})();
+let _measure = null;                       // textMetrics·wrapText가 함께 쓰는 측정 함수
+function lineWidth(str) { return _measure ? _measure(str) : cx.measureText(str).width; }
+function withSpacing(o) { if (LS_OK) { try { cx.letterSpacing = ((o && o.spacing) || 0) + 'px'; } catch (e) { } } }
+function withoutSpacing() { if (LS_OK) { try { cx.letterSpacing = '0px'; } catch (e) { } } }
+
 function fontOf(o) { return FONT_MAP[o.font] || FONT_MAP['Gowun Batang']; }
 function fontCss(o) {
   const f = fontOf(o);
@@ -1387,12 +1648,12 @@ function wrapText(text, maxW) {
     let line = '';
     para.split(' ').forEach(word => {
       const test = line ? line + ' ' + word : word;
-      if (cx.measureText(test).width <= maxW) { line = test; return; }
+      if (lineWidth(test) <= maxW) { line = test; return; }
       if (line) { out.push(line); line = ''; }
-      if (cx.measureText(word).width > maxW) {
+      if (lineWidth(word) > maxW) {
         let buf = '';
         for (const ch of word) {
-          if (cx.measureText(buf + ch).width > maxW) { out.push(buf); buf = ch; }
+          if (lineWidth(buf + ch) > maxW) { out.push(buf); buf = ch; }
           else buf += ch;
         }
         line = buf;
@@ -1404,13 +1665,25 @@ function wrapText(text, maxW) {
 }
 function textMetrics(o) {
   cx.font = fontCss(o);
-  const lineH = Math.round(o.size * 1.26);
+  const sp = o.spacing || 0;
+  withSpacing(o);
+  _measure = (!LS_OK && sp) ? (str => {
+    const chs = Array.from(String(str));
+    let w = 0;
+    for (let k = 0; k < chs.length; k++) w += cx.measureText(chs[k]).width + (k < chs.length - 1 ? sp : 0);
+    return w;
+  }) : null;
+  const lineH = Math.round(o.size * (o.lineH || 1.26));
   const lines = wrapText(o.text || ' ', DW * .84);
+  const widths = lines.map(l => lineWidth(l));
   let tw = 0;
-  lines.forEach(l => { tw = Math.max(tw, cx.measureText(l).width); });
-  const padX = o.bg === 'none' ? o.size * .06 : o.size * .52;
-  const padY = o.bg === 'none' ? o.size * .06 : o.size * .28;
-  return { lines, lineH, textW: tw, w: tw + padX * 2, h: lines.length * lineH + padY * 2, padX, padY };
+  widths.forEach(w => { if (w > tw) tw = w; });
+  _measure = null;
+  withoutSpacing();
+  const boxed = !!(o.bg && o.bg !== 'none');
+  const padX = boxed ? o.size * .5 : o.size * .06;
+  const padY = boxed ? o.size * .30 : o.size * .06;
+  return { lines, widths, lineH, textW: tw, w: tw + padX * 2, h: lines.length * lineH + padY * 2, padX, padY };
 }
 function overlaySize(o) {
   if (o.kind === 'sticker') {
@@ -1575,6 +1848,9 @@ function drawFrame(t) {
   const ov = overlapAt(t);
   if (ov.idx < 0) return;
   const clip = state.clips[ov.idx];
+  /* v3.0: 컷이 바뀌는 순간 새 영상의 첫 프레임이 아직 없으면 크림색/검정 빈 화면을 그리지 않고
+     직전에 그리던 화면을 그대로 붙잡아 둡니다 (끊김·깜빡임 0). */
+  if (clip.kind === 'video' && (!clip.el || clip.el.readyState < 2)) { drawLastFrame(); return; }
   const local = ov.local;
   const trans = ov.trans;
   if (ov.out >= 0) {
@@ -1610,11 +1886,62 @@ function drawFrame(t) {
   drawClip(clip, local);
 }
 
-function drawOverlay(o) {
+/* ── 자막 등장 모션 ───────────────────────────────────────────
+   캔버스에 그리기 때문에 미리보기와 저장 영상이 100% 똑같이 나옵니다. */
+function overlayMotion(o, t) {
+  const id = o.motion || 'none';
+  const st = { p: 1, scale: 1, dx: 0, dy: 0, alpha: 1, reveal: 1, perChar: false };
+  if (id === 'none' || !MOTION_MAP[id]) return st;
+  const len = (o.text || '').replace(/\s/g, '').length;
+  const D = id === 'type' ? clamp(len * .06, .5, 1.6) : (id === 'slam' ? .3 : .52);
+  const p = clamp((t - o.start) / D, 0, 1);
+  if (p >= 1) return st;
+  const c = 1 - Math.pow(1 - p, 3);                                        // ease-out cubic
+  const back = 1 + 2.4 * Math.pow(p - 1, 3) + 1.6 * Math.pow(p - 1, 2);    // 살짝 튕기는 ease-out back
+  const elas = p === 0 ? 0 : Math.pow(2, -9 * p) * Math.sin((p * 10 - .75) * (2 * Math.PI) / 3) + 1;
+  st.p = p;
+  switch (id) {
+    case 'elastic': st.scale = .35 + .65 * elas; st.alpha = clamp(p * 3, 0, 1); break;
+    case 'soft': st.alpha = c; st.dy = (1 - c) * o.size * .16; break;
+    case 'slam': st.scale = 1.55 - .55 * c; st.alpha = clamp(p * 2.8, 0, 1); break;
+    case 'pop': st.scale = .55 + .45 * back; st.alpha = clamp(p * 3.2, 0, 1); break;
+    case 'slideUp': st.dy = (1 - c) * o.size * .8; st.alpha = c; break;
+    case 'rise': st.dy = (1 - c) * o.size * 1.6; st.alpha = clamp(p * 1.8, 0, 1); break;
+    case 'type': st.reveal = p; st.perChar = true; break;
+    case 'slideLeft': st.dx = -(1 - c) * DW * .22; st.alpha = c; break;
+  }
+  return st;
+}
+function motionDur(o) {
+  const id = o.motion || 'none';
+  const len = (o.text || '').replace(/\s/g, '').length;
+  if (id === 'none') return 0;
+  if (id === 'type') return clamp(len * .06, .5, 1.6);
+  return id === 'slam' ? .3 : .52;
+}
+/* 자간을 직접 계산해 그릴 때 쓰는 글자 하나 그리기 */
+function drawSpacedChar(ch, x, y, o, fillOnly) {
+  if (!fillOnly && o.outline) {
+    cx.lineWidth = o.outlineW != null ? Math.max(0, o.outlineW) : o.size * .14;
+    cx.strokeStyle = o.outlineColor || '#FFFDF7';
+    cx.lineJoin = 'round'; cx.miterLimit = 2;
+    cx.strokeText(ch, x, y);
+  }
+  cx.fillStyle = fillOnly ? (o.extrudeColor || '#1B4B8F') : (o.color || '#4A3A32');
+  cx.fillText(ch, x, y);
+}
+
+function drawOverlay(o, t) {
+  const tt = t == null ? state.playhead : t;
+  const mo = overlayMotion(o, tt);
+  if (mo.alpha <= .004) return;
   const px = o.x * DW, py = o.y * DH;
   cx.save();
-  cx.translate(px, py);
+  const baseAlpha = clamp((o.opacity == null ? 100 : o.opacity) / 100, 0, 1);
+  cx.globalAlpha = baseAlpha * mo.alpha;
+  cx.translate(px + mo.dx, py + mo.dy);
   cx.rotate((o.rot || 0) * Math.PI / 180);
+  if (mo.scale !== 1) cx.scale(mo.scale, mo.scale);
   if (o.kind === 'sticker') {
     const img = o.img;
     if (img) {
@@ -1627,6 +1954,7 @@ function drawOverlay(o) {
   }
   const m = textMetrics(o);
   const x0 = -m.w / 2, y0 = -m.h / 2;
+  const sp = o.spacing || 0;
   if (o.bg === 'pill') {
     rrect(cx, x0, y0, m.w, m.h, Math.min(m.h / 2, 62));
     cx.fillStyle = o.bgColor || '#F6C9D6'; cx.fill();
@@ -1639,28 +1967,91 @@ function drawOverlay(o) {
     cx.translate(0, y0 + 1); cx.rotate(-.015);
     cx.fillRect(-tw / 2, -th / 2, tw, th);
     cx.restore();
+  } else if (o.bg === 'label' || o.bg === 'creambox') {
+    /* v3.0: 블랙·화이트·핑크·스카이 라벨 / 은은한 크림 박스 */
+    const r = o.radius != null ? o.radius : (o.bg === 'creambox' ? o.size * .22 : o.size * .18);
+    rrect(cx, x0, y0, m.w, m.h, r);
+    cx.fillStyle = o.bgColor || (o.bg === 'creambox' ? 'rgba(250,243,232,.86)' : '#161314');
+    cx.fill();
+    if (o.boxBorder) {
+      cx.lineWidth = Math.max(1.5, o.size * .05);
+      cx.strokeStyle = o.boxBorder;
+      cx.stroke();
+    }
   } else if (o.bg === 'highlighter') {
     cx.font = fontCss(o);
+    withSpacing(o);
     for (let i = 0; i < m.lines.length; i++) {
-      const lw = cx.measureText(m.lines[i]).width + o.size * .32;
+      const lw = lineWidth(m.lines[i]) + o.size * .32;
       const ly = y0 + m.padY + i * m.lineH + m.lineH / 2;
       rrect(cx, -lw / 2, ly - m.lineH * .40, lw, m.lineH * .80, o.size * .12);
       cx.fillStyle = o.bgColor || '#FFE28A'; cx.fill();
     }
+    withoutSpacing();
   }
-  cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  if (o.shadow) { cx.shadowColor = 'rgba(90,60,40,.30)'; cx.shadowBlur = o.size * .16; cx.shadowOffsetY = o.size * .05; }
+  /* 글자 */
+  cx.font = fontCss(o);
+  withSpacing(o);
+  cx.textAlign = 'left'; cx.textBaseline = 'middle';
+  if (o.shadow) {
+    const k = (o.shadowStr == null ? 50 : o.shadowStr) / 100;
+    cx.shadowColor = o.shadowColor || 'rgba(90,60,40,.30)';
+    cx.shadowBlur = o.size * .26 * k;
+    cx.shadowOffsetY = o.size * (.02 + .07 * k);
+    cx.shadowOffsetX = 0;
+  }
+  const totalChars = m.lines.reduce((n, l) => n + Array.from(l).length, 0);
+  let budget = mo.perChar ? Math.ceil(totalChars * mo.reveal) : Infinity;
   for (let i = 0; i < m.lines.length; i++) {
+    const full = m.lines[i];
+    const chars = Array.from(full);
+    let line = full;
+    if (budget < chars.length) line = chars.slice(0, Math.max(0, budget)).join('');
+    budget -= chars.length;
+    if (!line) continue;
+    const lw = m.widths[i] || 0;
+    const lx = -lw / 2;
     const ly = y0 + m.padY + i * m.lineH + m.lineH / 2;
-    if (o.outline) {
-      cx.lineWidth = o.size * .14; cx.strokeStyle = o.outlineColor || '#FFFDF7';
-      cx.lineJoin = 'round'; cx.miterLimit = 2;
-      cx.strokeText(m.lines[i], 0, ly);
+    if (o.extrude) {
+      const ex = o.size * .055, ey = o.size * .075;
+      const keep = cx.shadowColor;
+      cx.shadowColor = 'transparent'; cx.shadowBlur = 0; cx.shadowOffsetY = 0;
+      for (let k = o.extrude; k >= 1; k--) {
+        if (LS_OK || !sp) {
+          cx.fillStyle = o.extrudeColor || '#1B4B8F';
+          cx.fillText(line, lx + ex * k, ly + ey * k);
+        } else {
+          let acc = 0;
+          for (const ch of Array.from(line)) {
+            drawSpacedChar(ch, lx + ex * k + acc, ly + ey * k, o, true);
+            acc += cx.measureText(ch).width + sp;
+          }
+        }
+      }
+      if (o.shadow) {
+        const kk = (o.shadowStr == null ? 50 : o.shadowStr) / 100;
+        cx.shadowColor = keep; cx.shadowBlur = o.size * .26 * kk; cx.shadowOffsetY = o.size * (.02 + .07 * kk);
+      }
     }
-    cx.fillStyle = o.color || '#4A3A32';
-    cx.fillText(m.lines[i], 0, ly);
+    if (!LS_OK && sp) {
+      let acc = 0;
+      for (const ch of Array.from(line)) {
+        drawSpacedChar(ch, lx + acc, ly, o, false);
+        acc += cx.measureText(ch).width + sp;
+      }
+    } else {
+      if (o.outline) {
+        cx.lineWidth = o.outlineW != null ? Math.max(0, o.outlineW) : o.size * .14;
+        cx.strokeStyle = o.outlineColor || '#FFFDF7';
+        cx.lineJoin = 'round'; cx.miterLimit = 2;
+        cx.strokeText(line, lx, ly);
+      }
+      cx.fillStyle = o.color || '#4A3A32';
+      cx.fillText(line, lx, ly);
+    }
   }
-  cx.shadowColor = 'transparent'; cx.shadowBlur = 0;
+  cx.shadowColor = 'transparent'; cx.shadowBlur = 0; cx.shadowOffsetX = 0; cx.shadowOffsetY = 0;
+  withoutSpacing();
   cx.restore();
 }
 
@@ -1700,21 +2091,48 @@ function drawGuides() {
   cx.restore();
 }
 
+/* v3.0: 컷 전환 순간 빈 프레임이 생기지 않도록 '직전에 그린 화면'을 잠깐 캐시해 둡니다. */
+let _lastFrame = null, _lastFrameAt = 0;
+function captureLastFrame() {
+  const now = performance.now();
+  if (now - _lastFrameAt < 120) return;
+  _lastFrameAt = now;
+  const w = cv.width, h = cv.height;
+  if (!w || !h) return;
+  if (!_lastFrame) _lastFrame = document.createElement('canvas');
+  if (_lastFrame.width !== w || _lastFrame.height !== h) { _lastFrame.width = w; _lastFrame.height = h; }
+  const g = _lastFrame.getContext('2d');
+  g.clearRect(0, 0, w, h);
+  try { g.drawImage(cv, 0, 0); } catch (e) { }
+}
+function drawLastFrame() {
+  if (!_lastFrame || !_lastFrame.width) return;
+  cx.save();
+  cx.globalAlpha = 1;
+  try { cx.drawImage(_lastFrame, 0, 0, DW, DH); } catch (e) { }
+  cx.restore();
+}
+
 function render() {
   if (!cx) return;
   cx.setTransform(RS, 0, 0, RS, 0, 0);
   cx.clearRect(0, 0, DW, DH);
   cx.fillStyle = '#F6ECE1'; cx.fillRect(0, 0, DW, DH);
-  if (state.clips.length) drawFrame(clamp(state.playhead, 0, total));
-  else drawEmptyBackdrop();
   const t = state.playhead;
+  if (state.clips.length) {
+    const ov0 = overlapAt(t);
+    const cur = ov0.idx >= 0 ? state.clips[ov0.idx] : null;
+    const ready = !cur || cur.kind !== 'video' || !cur.el || cur.el.readyState >= 2;
+    drawFrame(clamp(t, 0, total));
+    if (ready) captureLastFrame();
+  } else drawEmptyBackdrop();
   state.overlays.forEach(o => {
-    if (t >= o.start - .0001 && t <= o.end + .0001) drawOverlay(o);
+    if (t >= o.start - .0001 && t <= o.end + .0001) drawOverlay(o, t);
   });
   drawGuides();
   if (!state.exporting) drawSelection();
   updateHandleUI();
-  syncMedia(t, state.playing || state.exporting);
+  if (!state.motionPreview) syncMedia(t, state.playing || state.exporting);
 }
 
 /* ── 선택 / 히트테스트 ─────────────────────────────────────── */
@@ -2092,22 +2510,26 @@ function refreshTimeline() {
   const laneN = Math.max(1, lanes.length);
   const topOv = 80;
   const height = topOv + laneN * 19 + 22;
-  el.tlInner.style.width = Math.max(avail, total * p + PAD * 2) + 'px';
+  el.tlInner.style.width = Math.max(avail, Math.ceil(total * p + PAD * 2) + 1) + 'px';
   el.tlInner.style.height = height + 'px';
 
   let html = '';
   const step = p >= 64 ? 1 : p >= 34 ? 2 : 5;
-  html += '<div class="tl-ruler" style="left:' + PAD + 'px;width:' + Math.max(1, total * p) + 'px">';
+  html += '<div class="tl-ruler" style="left:' + PAD + 'px;width:' + Math.max(1, Math.round(total * p)) + 'px">';
   for (let s = 0; s <= total + .001; s += step) {
     html += `<span class="tick" style="left:${s * p}px">${s % 5 === 0 ? s + 's' : ''}</span>`;
   }
   html += '</div>';
 
   state.clips.forEach((c, i) => {
-    const w = Math.max(22, c.dur * p - 3);
+    /* v3.0: 반올림 오차로 생기던 1~2px 빈틈 제거 — 시작/끝을 각각 픽셀로 반올림한 뒤 폭을 뺄셈으로 구해 딱 붙입니다 */
+    const l = Math.round(PAD + c._start * p);
+    const r = Math.round(PAD + (c._start + c.dur) * p);
+    const w = Math.max(1, r - l);
+    const edge = (i === 0 ? ' first' : '') + (i === state.clips.length - 1 ? ' last' : '');
     const tr = c.trans && c.trans !== 'none' ? TRANS[c.trans].icon : '';
     const selCls = state.sel && state.sel.type === 'clip' && state.sel.id === c.id ? ' sel' : '';
-    html += `<div class="clip-block${selCls}" data-type="clip" data-id="${c.id}" style="left:${PAD + c._start * p}px;width:${w}px">
+    html += `<div class="clip-block${edge}${selCls}" data-type="clip" data-id="${c.id}" style="left:${l}px;width:${w}px">
       <div class="cb-thumb" style="background-image:url('${c.thumb || ''}')"></div>
       <span class="cb-idx">${i + 1}</span>
       <span class="cb-dur">${c.dur.toFixed(1)}s</span>
@@ -2169,6 +2591,8 @@ const IDS = ['fileInput', 'stage', 'stageHint', 'delHandle', 'cv', 'playBtn', 'c
   'stkSize', 'stkRot', 'stkSizeVal', 'stkRotVal', 'stkGrid', 'stickerFile', 'stkHint',
   'fontGrid', 'fontNow', 'fontHint', 'presetRow', 'sizeRange', 'sizeVal', 'colorRow', 'colorPick',
   'bgRow', 'bgColorRow', 'outlineToggle', 'shadowToggle', 'styleHint',
+  'motionRow', 'emojiRow', 'outlineColor', 'outlineW', 'outlineWVal', 'shadowColor', 'shadowStr', 'shadowStrVal',
+  'textOpacity', 'opacityVal', 'lineHeight', 'lineHeightVal', 'letterSpacing', 'spacingVal',
   'bgmList', 'bgmFile', 'bgmFileTag', 'bgmFileName', 'bgmFilePlay', 'bgmFileRemove', 'bgmVol', 'bgmVolVal',
   'vidVol', 'vidVolVal', 'recBtn', 'recLabel', 'recHint', 'voiceList', 'voiceVolWrap', 'voiceVol', 'voiceVolVal',
   'sfxGrid', 'sfxList', 'fitRow', 'zoomRange', 'zoomVal',
@@ -2315,8 +2739,8 @@ function revealClipInTimeline(c) {
   const sc = el.tlScroll;
   if (!sc || !c) return;
   const p = pps();
-  const x0 = PAD + c._start * p;
-  const x1 = x0 + Math.max(22, c.dur * p - 3);
+  const x0 = Math.round(PAD + c._start * p);
+  const x1 = Math.round(PAD + (c._start + c.dur) * p);
   const vw = sc.clientWidth || 340;
   if (x0 < sc.scrollLeft + 6) sc.scrollLeft = Math.max(0, x0 - 18);
   else if (x1 > sc.scrollLeft + vw - 6) sc.scrollLeft = Math.min(Math.max(0, sc.scrollWidth - vw), x1 - vw + 18);
@@ -2324,8 +2748,7 @@ function revealClipInTimeline(c) {
 function syncInspector() {
   const o = selectedOverlay();
   if (el.presetRow) {
-    const matched = !!(o && o.kind === 'text' && STYLE_PRESETS.some(p => p.style.font === o.font && p.style.bg === o.bg && p.style.size === o.size));
-    el.presetRow.querySelectorAll('.preset-card').forEach(b => b.classList.toggle('active', matched && STYLE_PRESETS.find(p => p.id === b.dataset.preset) && STYLE_PRESETS.find(p => p.id === b.dataset.preset).style.font === o.font && STYLE_PRESETS.find(p => p.id === b.dataset.preset).style.bg === o.bg));
+    el.presetRow.querySelectorAll('.preset-card').forEach(b => b.classList.toggle('active', !!o && o.kind === 'text' && o.preset === b.dataset.preset));
   }
   const isText = !!(o && o.kind === 'text');
   const maxT = Math.max(total, 1);
@@ -2363,6 +2786,28 @@ function syncInspector() {
   el.bgColorRow.querySelectorAll('.sw').forEach(b => b.classList.toggle('active', isText && b.dataset.c === o.bgColor));
   el.outlineToggle.classList.toggle('on', !!(isText && o.outline));
   el.shadowToggle.classList.toggle('on', !!(isText && o.shadow));
+
+  /* v3.0 세부 조절 (외곽선 색·굵기, 그림자 색·강도, 투명도, 줄 간격, 자간, 모션) */
+  [el.outlineW, el.shadowStr, el.textOpacity, el.lineHeight, el.letterSpacing, el.outlineColor, el.shadowColor]
+    .forEach(n => { if (n) n.disabled = !isText; });
+  if (isText) {
+    const ow = o.outlineW == null ? Math.round(o.size * .14) : o.outlineW;
+    el.outlineW.value = clamp(ow, 0, 40); el.outlineWVal.textContent = Math.round(clamp(ow, 0, 40));
+    el.outlineColor.value = hexOf(o.outlineColor || '#FFFDF7');
+    const ss = o.shadowStr == null ? 50 : o.shadowStr;
+    el.shadowStr.value = clamp(ss, 0, 100); el.shadowStrVal.textContent = Math.round(clamp(ss, 0, 100));
+    el.shadowColor.value = hexOf(o.shadowColor || '#5A3C28');
+    const op = o.opacity == null ? 100 : o.opacity;
+    el.textOpacity.value = clamp(op, 10, 100); el.opacityVal.textContent = Math.round(clamp(op, 10, 100)) + '%';
+    const lh = Math.round(clamp((o.lineH || 1.26) * 100, 90, 200));
+    el.lineHeight.value = lh; el.lineHeightVal.textContent = lh + '%';
+    const spx = Math.round(clamp(o.spacing || 0, -8, 24));
+    el.letterSpacing.value = spx; el.spacingVal.textContent = spx;
+  }
+  if (el.motionRow) el.motionRow.querySelectorAll('.mo-btn').forEach(b => {
+    b.disabled = !isText;
+    b.classList.toggle('active', isText && (o.motion || 'none') === b.dataset.motion);
+  });
   if (isText) { el.colorPick.value = o.color; el.styleHint.textContent = '자막에 바로 적용돼요.'; }
   else el.styleHint.textContent = '자막을 선택하면 색과 배경을 바꿀 수 있어요.';
 
@@ -2395,24 +2840,51 @@ function buildFonts() {
       <span class="n">${f.label}</span>
     </button>`).join('');
 }
+/* 프리셋 미리보기: 실제 스타일(배경·글자색·외곽선·그림자)을 그대로 입혀 보여 줍니다 */
+function presetInner(p) {
+  const st = p.style;
+  const f = FONT_MAP[st.font] || FONTS[0];
+  const css = ['font-family:' + f.stack, 'font-weight:' + (st.weight || f.weight), 'color:' + st.color];
+  if (st.bg === 'highlighter') css.push('background:' + st.bgColor, 'padding:1px 5px', 'border-radius:3px');
+  else if (st.bg === 'memo') css.push('background:' + st.bgColor, 'padding:4px 7px', 'border-radius:6px', 'box-shadow:inset 0 0 0 1px rgba(160,120,90,.20)');
+  else if (st.bg === 'label' || st.bg === 'creambox') {
+    css.push('background:' + st.bgColor, 'padding:4px 9px', 'border-radius:' + (st.bg === 'creambox' ? 7 : 6) + 'px');
+    if (st.boxBorder) css.push('box-shadow:inset 0 0 0 1.5px ' + st.boxBorder);
+  }
+  /* 외곽선은 글자를 덮지 않게 네 방향 그림자로 두릅니다 (작은 미리보기에서도 읽히도록) */
+  const sh = [];
+  if (st.outline) {
+    const oc = st.outlineColor || '#1A1410';
+    const k = st.outlineW && st.outlineW > 10 ? 1.8 : 1.2;
+    sh.push(`-${k}px -${k}px 0 ${oc}`, `${k}px -${k}px 0 ${oc}`, `-${k}px ${k}px 0 ${oc}`, `${k}px ${k}px 0 ${oc}`);
+  }
+  if (st.extrude) sh.push('1.5px 2px 0 ' + (st.extrudeColor || '#2E6BD6'), '3px 4px 0 ' + (st.extrudeColor || '#2E6BD6'));
+  else if (st.shadow) sh.push('0 1px 2px ' + (st.shadowColor || 'rgba(90,60,40,.35)'));
+  if (sh.length) css.push('text-shadow:' + sh.join(','));
+  return '<span style="' + css.join(';') + '">' + esc(p.preview) + '</span>';
+}
+/* 미리보기 배경: 흰 글씨 스타일은 밝은 크림 배경에서 안 보여서 어두운 판을 깔아 줍니다 */
+function presetPreviewBg(p) {
+  const st = p.style, c = st.color || '#000';
+  let r = 0, g = 0, b = 0;
+  if (/^#[0-9a-f]{6}$/i.test(c)) { r = parseInt(c.slice(1, 3), 16); g = parseInt(c.slice(3, 5), 16); b = parseInt(c.slice(5, 7), 16); }
+  const light = (r * .299 + g * .587 + b * .114) > 190;
+  return (light && st.bg === 'none') ? '#33323C' : '#FFF8F1';
+}
 function buildPresets() {
-  el.presetRow.innerHTML = STYLE_PRESETS.map(p => {
-    const st = p.style;
-    const prevBg = st.bg === 'memo' ? st.bgColor : st.bg === 'highlighter' ? '#FFFDF6' : '#FFF8F1';
-    const inner = st.bg === 'highlighter'
-      ? `<span style="background:${st.bgColor};padding:1px 5px;border-radius:3px">${p.preview}</span>`
-      : st.bg === 'memo'
-        ? `<span style="background:${st.bgColor};padding:4px 7px;border-radius:5px;border:1px solid #F0E3D2">${p.preview}</span>`
-        : `<span>${p.preview}</span>`;
-    const fm = FONT_MAP[p.font];
-    return `<button class="preset-card" data-preset="${p.id}">
-      <span class="pc-prev" style="background:${prevBg}">
-        <span style="font-family:${fm.stack};font-weight:${fm.weight};color:${st.color}">${inner}</span>
-      </span>
+  el.presetRow.innerHTML = STYLE_PRESETS.map(p => `
+    <button class="preset-card" data-preset="${p.id}">
+      <span class="pc-prev" style="background:${presetPreviewBg(p)}">${presetInner(p)}</span>
       <span class="pc-txt"><span class="pc-name">${p.label}</span><span class="pc-desc">${p.desc}</span></span>
-      <span class="pc-go">적용</span>
-    </button>`;
-  }).join('');
+    </button>`).join('');
+}
+function buildMotions() {
+  if (!el.motionRow) return;
+  el.motionRow.innerHTML = MOTIONS.map(m => `<button class="mo-btn" data-motion="${m.id}">${m.label}</button>`).join('');
+}
+function buildEmoji() {
+  if (!el.emojiRow) return;
+  el.emojiRow.innerHTML = QUICK_EMOJI.map(e => `<button class="emo-btn" data-emoji="${esc(e)}">${esc(e)}</button>`).join('');
 }
 const COLORS = ['#FFFFFF', '#4A3A32', '#8C5A4B', '#E8698C', '#EE9A5C', '#8FBF7F', '#6FA8DC', '#B39DDB', '#FFD75E', '#241C18'];
 const BGCOLORS = ['#FFF1A8', '#FFE28A', '#F6C9D6', '#F1D6C4', '#CFE3C7', '#D8E8F7', '#FFF3DC', '#FFFFFF'];
@@ -2480,7 +2952,16 @@ function addText(opts) {
     size: last ? last.size : 76, color: last ? last.color : '#4A3A32',
     bg: last ? last.bg : 'pill', bgColor: last ? last.bgColor : '#F6C9D6',
     outline: last ? last.outline : false, shadow: last ? last.shadow : true,
-    outlineColor: '#FFFDF7',
+    outlineColor: (last && last.outlineColor) || '#FFFDF7',
+    outlineW: last && last.outlineW != null ? last.outlineW : 12,
+    shadowColor: (last && last.shadowColor) || '#5A3C28',
+    shadowStr: last && last.shadowStr != null ? last.shadowStr : 50,
+    opacity: last && last.opacity != null ? last.opacity : 100,
+    lineH: (last && last.lineH) || 1.26,
+    spacing: last && last.spacing ? last.spacing : 0,
+    motion: (last && last.motion) || 'none',
+    radius: last && last.radius != null ? last.radius : null,
+    preset: null,
     x: .5, y: .74, rot: 0, start: t0, end: Math.max(t0 + .8, end)
   };
   state.overlays.push(o);
@@ -2785,6 +3266,7 @@ function updateTimeUI() {
 function play() {
   if (state.exporting) return;
   if (!state.clips.length) { toast('먼저 사진이나 영상을 넣어 주세요 🙂'); return; }
+  cancelAnimationFrame(motionRAF); state.motionPreview = false;
   A.init(); A.resume();
   ensureRoutes();
   stopPreview();
@@ -2840,6 +3322,7 @@ function pause() {
 }
 function togglePlay() { if (state.playing) pause(); else play(); }
 function seek(t) {
+  cancelAnimationFrame(motionRAF); state.motionPreview = false;
   state.playhead = clamp(t, 0, total || 0);
   state.sfx.forEach(s => { s._played = state.playhead >= s.at + .15; });
   if (state.playing) {
@@ -3245,35 +3728,90 @@ function bindEvents() {
   el.sizeRange.addEventListener('input', () => {
     const o = selectedText(); if (!o) return;
     o.size = +el.sizeRange.value;
+    o.preset = null;
     el.sizeVal.textContent = o.size;
-    render();
+    render(); syncInspector();
   });
   el.colorRow.addEventListener('click', e => {
     const b = e.target.closest('[data-c]'); if (!b) return;
     const o = selectedText(); if (!o) return;
-    o.color = b.dataset.c; render(); syncInspector();
+    o.color = b.dataset.c; o.preset = null; render(); syncInspector();
   });
   el.colorPick.addEventListener('input', () => {
     const o = selectedText(); if (!o) return;
-    o.color = el.colorPick.value; render(); syncInspector();
+    o.color = el.colorPick.value; o.preset = null; render(); syncInspector();
   });
   el.bgRow.addEventListener('click', e => {
     const b = e.target.closest('[data-bg]'); if (!b) return;
     const o = selectedText(); if (!o) return;
-    o.bg = b.dataset.bg; render(); syncInspector();
+    o.bg = b.dataset.bg; o.preset = null; render(); syncInspector();
   });
   el.bgColorRow.addEventListener('click', e => {
     const b = e.target.closest('[data-c]'); if (!b) return;
     const o = selectedText(); if (!o) return;
-    o.bgColor = b.dataset.c; render(); syncInspector();
+    o.bgColor = b.dataset.c; o.preset = null; render(); syncInspector();
   });
   el.outlineToggle.addEventListener('click', () => {
     const o = selectedText(); if (!o) return;
-    o.outline = !o.outline; render(); syncInspector();
+    o.outline = !o.outline; o.preset = null; render(); syncInspector();
   });
   el.shadowToggle.addEventListener('click', () => {
     const o = selectedText(); if (!o) return;
-    o.shadow = !o.shadow; render(); syncInspector();
+    o.shadow = !o.shadow; o.preset = null; render(); syncInspector();
+  });
+
+  /* v3.0 세부 조절 */
+  if (el.motionRow) el.motionRow.addEventListener('click', e => {
+    const b = e.target.closest('[data-motion]');
+    if (b) setMotion(b.dataset.motion);
+  });
+  if (el.emojiRow) el.emojiRow.addEventListener('click', e => {
+    const b = e.target.closest('[data-emoji]');
+    if (b) insertEmoji(b.dataset.emoji);
+  });
+  if (el.outlineColor) el.outlineColor.addEventListener('input', () => {
+    const o = selectedText(); if (!o) return;
+    o.outlineColor = el.outlineColor.value; o.outline = true; o.preset = null;
+    render(); syncInspector();
+  });
+  if (el.outlineW) el.outlineW.addEventListener('input', () => {
+    const o = selectedText(); if (!o) return;
+    o.outlineW = +el.outlineW.value;
+    if (o.outlineW > 0) o.outline = true;
+    o.preset = null;
+    el.outlineWVal.textContent = el.outlineW.value;
+    render(); syncInspector();
+  });
+  if (el.shadowColor) el.shadowColor.addEventListener('input', () => {
+    const o = selectedText(); if (!o) return;
+    o.shadowColor = el.shadowColor.value; o.shadow = true; o.preset = null;
+    render(); syncInspector();
+  });
+  if (el.shadowStr) el.shadowStr.addEventListener('input', () => {
+    const o = selectedText(); if (!o) return;
+    o.shadowStr = +el.shadowStr.value;
+    if (o.shadowStr > 0) o.shadow = true;
+    o.preset = null;
+    el.shadowStrVal.textContent = el.shadowStr.value;
+    render(); syncInspector();
+  });
+  if (el.textOpacity) el.textOpacity.addEventListener('input', () => {
+    const o = selectedText(); if (!o) return;
+    o.opacity = +el.textOpacity.value; o.preset = null;
+    el.opacityVal.textContent = el.textOpacity.value + '%';
+    render(); syncInspector();
+  });
+  if (el.lineHeight) el.lineHeight.addEventListener('input', () => {
+    const o = selectedText(); if (!o) return;
+    o.lineH = +el.lineHeight.value / 100; o.preset = null;
+    el.lineHeightVal.textContent = el.lineHeight.value + '%';
+    render(); syncInspector();
+  });
+  if (el.letterSpacing) el.letterSpacing.addEventListener('input', () => {
+    const o = selectedText(); if (!o) return;
+    o.spacing = +el.letterSpacing.value; o.preset = null;
+    el.spacingVal.textContent = el.letterSpacing.value;
+    render(); syncInspector();
   });
 
   el.bgmList.addEventListener('click', e => {
@@ -3451,11 +3989,25 @@ function chooseBgm(id) {
   const p = BGM_PRESETS[id];
   if (p && id !== 'none') toast(p.label + '을 골랐어요 · ▶로 미리 듣기');
 }
+function hexOf(c) {
+  if (!c) return '#000000';
+  c = String(c).trim();
+  if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+  if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + c.slice(1).split('').map(x => x + x).join('');
+  const m = c.match(/rgba?\(([^)]+)\)/);
+  if (m) {
+    const p = m[1].split(',').map(v => parseFloat(v.trim()));
+    const h = n => clamp(Math.round(n || 0), 0, 255).toString(16).padStart(2, '0');
+    return '#' + h(p[0]) + h(p[1]) + h(p[2]);
+  }
+  return '#000000';
+}
 function applyFont(id) {
   let t = selectedText() || state.overlays.filter(o => o.kind === 'text').slice(-1)[0];
   if (!t) { toast('자막을 먼저 넣어 주세요 ✏️'); switchTab('sub'); return; }
   t.font = id;
   t.weight = (FONT_MAP[id] || FONT_MAP['Gowun Batang']).weight;
+  t.preset = null;
   select({ type: 'overlay', id: t.id });
   ensureFont(id).then(() => render());
   render(); syncInspector();
@@ -3467,25 +4019,82 @@ function applyPreset(id) {
   let t = selectedText() || state.overlays.filter(o => o.kind === 'text').slice(-1)[0];
   if (!t) { addText({ focus: false, silent: true, tab: false }); t = selectedText(); }
   if (!t) return;
-  Object.assign(t, p.style);
+  Object.assign(t, {
+    outline: false, shadow: false, outlineColor: '#FFFDF7', outlineW: 12,
+    shadowColor: '#5A3C28', shadowStr: 50, opacity: 100, lineH: 1.26, spacing: 0,
+    radius: null, boxBorder: null, extrude: 0, extrudeColor: null, bg: 'none'
+  }, p.style);
+  t.preset = id;
   select({ type: 'overlay', id: t.id });
   ensureFont(t.font).then(() => render());
   render(); syncInspector();
-  el.presetRow.querySelectorAll('.preset-card').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
   toast(p.label + ' 스타일을 입혔어요 ✨');
+}
+
+/* ── v3.0 자막 등장 모션 ──────────────────────────────────── */
+let motionRAF = 0;
+function setMotion(id, opts) {
+  const o = selectedText() || state.overlays.filter(x => x.kind === 'text').slice(-1)[0];
+  if (!o) { toast('자막을 먼저 넣어 주세요 ✏️'); switchTab('sub'); return; }
+  o.motion = id;
+  select({ type: 'overlay', id: o.id });
+  switchTab('style');
+  if (opts && opts.preview === false) { render(); syncInspector(); return; }
+  previewMotion(o);
+}
+function previewMotion(o) {
+  if (!o) return;
+  cancelAnimationFrame(motionRAF);
+  const wasPlaying = state.playing;
+  if (wasPlaying) pause();
+  const dur = Math.max(.9, motionDur(o) + .5);
+  const base = clamp(o.start, 0, Math.max(0, total - .1));
+  const t0 = performance.now();
+  const step = () => {
+    const dt = (performance.now() - t0) / 1000;
+    if (dt > dur) {
+      state.motionPreview = false;
+      state.playhead = clamp(base + .9, 0, total);
+      render(); updateTimeUI(); syncInspector();
+      return;
+    }
+    state.motionPreview = true;
+    state.playhead = base + dt;
+    render(); updateTimeUI();
+    motionRAF = requestAnimationFrame(step);
+  };
+  motionRAF = requestAnimationFrame(step);
+}
+
+/* ── 특수문자·이모티콘 빠른 삽입 ─────────────────────────── */
+function insertEmoji(str) {
+  const o = selectedText() || state.overlays.filter(x => x.kind === 'text').slice(-1)[0];
+  if (!o) { toast('자막을 먼저 넣어 주세요 ✏️'); switchTab('sub'); return; }
+  const ta = el.subText;
+  const v = ta.value || o.text || '';
+  const a = ta.selectionStart == null ? v.length : ta.selectionStart;
+  const b = ta.selectionEnd == null ? a : ta.selectionEnd;
+  const next = v.slice(0, a) + str + v.slice(b);
+  o.text = next;
+  ta.value = next;
+  select({ type: 'overlay', id: o.id });
+  render(); scheduleTimeline(); syncInspector();
+  const pos = a + str.length;
+  setTimeout(() => { try { ta.focus({ preventScroll: true }); ta.setSelectionRange(pos, pos); } catch (e) { } }, 10);
 }
 
 /* ── 시작 ─────────────────────────────────────────────────── */
 function init() {
   cacheDom();
   supportsFilter = detectFilter();
-  buildStickers(); buildFonts(); buildPresets(); buildSwatches(); buildBgm(); buildSfx();
+  buildStickers(); buildFonts(); buildPresets(); buildMotions(); buildEmoji(); buildSwatches(); buildBgm(); buildSfx();
   bindEvents();
   const m = pickMime();
   el.fmtBadge.textContent = m ? (m.indexOf('mp4') >= 0 ? 'MP4' : 'WebM') : '—';
   [
     [el.startRange, 27], [el.endRange, 27], [el.stkSize, 320], [el.stkRot, 0],
-    [el.sizeRange, 76], [el.zoomRange, 100], [el.bgmVol, 50], [el.vidVol, 80], [el.voiceVol, 90]
+    [el.sizeRange, 76], [el.zoomRange, 100], [el.bgmVol, 50], [el.vidVol, 80], [el.voiceVol, 90],
+    [el.outlineW, 12], [el.shadowStr, 50], [el.textOpacity, 100], [el.lineHeight, 126], [el.letterSpacing, 0]
   ].forEach(([n, v]) => { if (n) n.value = v; });
   recalc(); refreshAll(); render();
   if (document.fonts) {
@@ -3500,6 +4109,7 @@ function init() {
     state, render, seek, addFiles, addText, addSticker, addSfx, startExport, pickMime,
     refreshAll, applyPreset, applyFont, select, toggleRecord, stopRecording, recalc,
     A, Music, startAudio, stopAudio, playSfx, BGM_PRESETS, SFX, GRADES, TRANS,
+    STYLE_PRESETS, MOTIONS, setMotion, previewMotion, insertEmoji, motionDur, overlayMotion, QUICK_EMOJI,
     get total() { return total; },
     get musicOn() { return Music.on; }, get exportState() { return state.exporting; }
   };
