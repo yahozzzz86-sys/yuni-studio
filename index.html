@@ -136,6 +136,40 @@ input,textarea,select{font-family:inherit;font-size:16px}
 .chip.on{background:var(--rose-soft);border-color:var(--rose-line);color:var(--rose-deep)}
 .chip.danger{color:#B4614C}
 .chip.ghost{background:transparent}
+/* 컷 툴바는 여섯 칩이 한 줄에 들어가게 조금 조밀하게 (예전에는 삭제만 다음 줄로 떨어졌어요) */
+#clipActions{gap:4px}
+#clipActions .chip{padding:7px 7px}
+
+/* ── 선택한 컷 순서 이동 바 ─────────── */
+.movebar{
+  position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));
+  width:min(calc(100% - 22px),430px);z-index:60;
+  transform:translate(-50%,10px);opacity:0;pointer-events:none;
+  background:rgba(255,252,248,.97);border:1px solid var(--rose-line);border-radius:16px;
+  padding:8px 9px 9px;box-shadow:0 10px 28px rgba(140,90,75,.20);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:opacity .16s ease,transform .16s ease;
+}
+.movebar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.mb-top{display:flex;align-items:center;gap:6px;margin:0 2px 6px}
+.mb-idx{font-size:12px;font-weight:800;color:var(--rose-deep);letter-spacing:-.2px}
+.mb-sub{flex:1;min-width:0;font-size:10.5px;font-weight:600;color:var(--ink-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-x{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line-2);
+  background:transparent;color:#8C7568;font-size:11px;line-height:1;display:grid;place-items:center}
+.mb-row{display:flex;gap:6px}
+.mb-btn{
+  appearance:none;border:1px solid var(--rose-line);background:var(--rose-soft);color:var(--rose-deep);
+  border-radius:12px;height:46px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  transition:transform .1s ease,opacity .12s ease;
+}
+.mb-btn.grow{flex:1;min-width:0}
+.mb-btn.icon{flex:none;width:40px;font-size:15px;background:var(--card-2);border-color:var(--line-2);color:#6B574C}
+.mb-btn:active:not(:disabled){transform:scale(.96)}
+.mb-btn:disabled{opacity:.32}
+body.move-on .app{padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+body.move-on .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 
 /* ── 타임라인 ───────────────────────── */
 .tl-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:10px;box-shadow:var(--shadow-sm);overflow:hidden}
@@ -281,6 +315,9 @@ input[type=range]:disabled{opacity:.4}
 .sheet-head h3{font-size:14px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
 .sheet-x{border:0;background:#F3EAE0;color:var(--ink-2);width:28px;height:28px;border-radius:50%;font-size:12px}
 .sheet-desc{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-bottom:12px}
+.sheet-foot{position:sticky;bottom:0;display:flex;gap:6px;padding:8px 0 2px;margin-top:2px;
+  background:linear-gradient(rgba(250,246,240,0),var(--bg) 30%)}
+.sheet-foot .btn{flex:1;font-size:12px;padding:11px 8px}
 .opt{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line-2);background:var(--card-2);border-radius:12px;padding:11px 12px;margin-bottom:7px;text-align:left;transition:border-color .15s,background .15s}
 .opt.active{border-color:var(--rose);background:#FFF6F1}
 .opt .oi{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--cream);font-size:14px;flex:none}
@@ -332,7 +369,7 @@ input[type=range]{touch-action:pan-y}
           <circle cx="8.6" cy="7.6" r="1.2" fill="#C87A65"/>
         </svg>
       </span>
-      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v2</span></h1>
+      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v2.2</span></h1>
     </div>
     <label class="btn-add">＋ 사진·영상 넣기
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
@@ -366,10 +403,6 @@ input[type=range]{touch-action:pan-y}
     <section class="clipbar">
       <div class="cb-title"><span id="clipTitle">컷을 눌러 선택하세요</span><span class="cb-sub" id="clipSub"></span></div>
       <div class="chip-row" id="clipActions">
-        <button class="chip" data-act="first">⏮ 맨앞</button>
-        <button class="chip" data-act="prev">◀ 앞으로</button>
-        <button class="chip" data-act="next">뒤로 ▶</button>
-        <button class="chip" data-act="last">맨뒤 ⏭</button>
         <button class="chip" data-act="split">✂ 자르기</button>
         <button class="chip" data-act="clone">⧉ 복제</button>
         <button class="chip" data-act="len">⏱ 길이</button>
@@ -382,7 +415,7 @@ input[type=range]{touch-action:pan-y}
     <!-- 타임라인 -->
     <section class="tl-card">
       <div class="tl-head">
-        <span class="tl-title">타임라인 · 눌러서 이동</span>
+        <span class="tl-title">타임라인 · 사진을 눌러 순서 바꾸기</span>
         <button class="tl-add" id="tlAdd">✏️ 자막 넣기</button>
       </div>
       <div class="tl-scroll" id="tlScroll">
@@ -533,6 +566,21 @@ input[type=range]{touch-action:pan-y}
       </div>
     </section>
   </main>
+</div>
+
+<!-- 선택한 컷 순서 이동 바 -->
+<div class="movebar" id="moveBar" role="region" aria-label="선택한 컷 순서 바꾸기" hidden>
+  <div class="mb-top">
+    <span class="mb-idx" id="mbIdx">2번 컷</span>
+    <span class="mb-sub" id="mbSub">3개 중 2번째</span>
+    <button class="mb-x" id="mbClose" aria-label="순서 바 닫기">✕</button>
+  </div>
+  <div class="mb-row">
+    <button class="mb-btn icon" id="mbFirst" data-move="first" aria-label="맨 앞으로 옮기기">⏮</button>
+    <button class="mb-btn grow" id="mbPrev" data-move="prev">◀ 앞으로</button>
+    <button class="mb-btn grow" id="mbNext" data-move="next">뒤로 ▶</button>
+    <button class="mb-btn icon" id="mbLast" data-move="last" aria-label="맨 뒤로 옮기기">⏭</button>
+  </div>
 </div>
 
 <!-- 영상 만드는 중 -->
@@ -819,6 +867,37 @@ function setBusGain(bus, v) {
   if (!bus || !bus.gain) return;
   try { bus.gain.setTargetAtTime(v, A.ctx ? A.ctx.currentTime : 0, .02); }
   catch (e) { try { bus.gain.value = v; } catch (e2) { } }
+}
+
+/* ── 영상 소리 페이드 ─────────────────────────────────────────
+   컷이 바뀔 때 영상을 그냥 pause()하면 소리가 뚝 끊기며 '지직/딱' 소리가 납니다.
+   (내보낸 영상에도 그대로 남아요.) 0.1초 정도만 부드럽게 줄이고 멈춥니다. */
+function elemGain(el) {
+  return el && el._routed && el._routed.gain ? el._routed.gain.gain : null;
+}
+function fadeElem(el, to, sec) {
+  const g = elemGain(el);
+  if (!g || !A.ctx) return false;
+  try {
+    const now = A.ctx.currentTime;
+    if (typeof g.cancelAndHoldAtTime === 'function') g.cancelAndHoldAtTime(now);
+    else g.cancelScheduledValues(now);
+    g.setValueAtTime(Math.max(g.value, .0001), now);
+    g.linearRampToValueAtTime(Math.max(to, .0001), now + Math.max(.001, sec));
+    return true;
+  } catch (e) { return false; }
+}
+function duckPause(el) {
+  if (!el || el.paused || el._duckTimer) return;
+  const ok = fadeElem(el, 0, .09);
+  el._duckTimer = setTimeout(() => {
+    el._duckTimer = 0;
+    try { el.pause(); } catch (e) { }
+    fadeElem(el, 1, .001);      // 다음에 다시 재생할 때를 위해 원래 크기로
+  }, ok ? 115 : 0);
+}
+function wakeElem(el) {
+  if (el && el._duckTimer) { clearTimeout(el._duckTimer); el._duckTimer = 0; fadeElem(el, 1, .07); }
 }
 
 /* 노이즈 */
@@ -1400,49 +1479,101 @@ function drawClip(clip, local, opt) {
 
 const easeInOut = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 
+/* ── 전환용 정지 장면 ─────────────────────────────────────────
+   전환 구간에서 이전 컷의 <video>를 매 프레임 다시 그리면 iOS에서 프레임이 깜빡이고
+   (키프레임 재디코딩) 두 장면이 겹친 잔상처럼 보입니다. 그래서 이전 컷의 마지막 장면을
+   한 번만 사진으로 떠서(canvas 캐시) 그 위에 얹어 걷어 내는 방식으로 그립니다. */
+let _still = { key: '', cv: null, blurCv: null, blurR: 0 };
+let _stillCv = null, _blurCanvas = null;
+function tempCanvas(w, h, which) {
+  let c = which === 'blur' ? _blurCanvas : _stillCv;
+  if (!c) { c = document.createElement('canvas'); if (which === 'blur') _blurCanvas = c; else _stillCv = c; }
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return c;
+}
+function outgoingStill(prev) {
+  const key = [prev.id, prev.grade, prev.fit, prev.zoom || 1, prev.start, prev.dur,
+    prev.kind === 'video' ? (prev.el ? prev.el.videoWidth || 0 : 0) : 0, cv.width, cv.height].join('|');
+  if (_still.key === key && _still.cv) return _still.cv;
+  const c = tempCanvas(cv.width || DW, cv.height || DH, 'still');
+  const octx = c.getContext('2d');
+  const back = cx;
+  try {
+    cx = octx;
+    cx.setTransform(c.width / DW, 0, 0, c.height / DH, 0, 0);
+    cx.fillStyle = '#F6ECE1'; cx.fillRect(0, 0, DW, DH);
+    drawClip(prev, prev.dur);
+  } catch (e) { }
+  cx = back;
+  _still = { key, cv: c, blurCv: null, blurR: 0 };
+  return c;
+}
+/* 흐림은 미리 한 번만 칠해 두고(매 프레임 필터는 폰에서 끊겨요) 필요할 때 꺼내 씀 */
+function blurredStill(still, r) {
+  if (!still) return null;
+  if (!supportsFilter) return still;               // 흐림 미지원(iOS 17 이하)에서는 그냥 반투명으로
+  const k = r * (still.width / DW);
+  if (_still.blurCv && Math.abs(_still.blurR - k) < .5) return _still.blurCv;
+  const c = tempCanvas(still.width, still.height, 'blur');
+  const o = c.getContext('2d');
+  try {
+    o.clearRect(0, 0, c.width, c.height);
+    o.filter = 'blur(' + k.toFixed(1) + 'px)';
+    o.drawImage(still, 0, 0);
+    o.filter = 'none';
+  } catch (e) { o.drawImage(still, 0, 0); }
+  _still.blurCv = c; _still.blurR = k;
+  return c;
+}
+function drawStill(img, opt) {
+  if (!img) return;
+  opt = opt || {};
+  const alpha = opt.alpha == null ? 1 : opt.alpha;
+  if (alpha <= .004) return;
+  const scale = opt.scale == null ? 1 : opt.scale;
+  cx.save();
+  cx.globalAlpha = alpha;
+  if (opt.dx || opt.dy) cx.translate(opt.dx || 0, opt.dy || 0);
+  if (scale !== 1) { cx.translate(DW / 2, DH / 2); cx.scale(scale, scale); cx.translate(-DW / 2, -DH / 2); }
+  cx.beginPath(); cx.rect(-2, -2, DW + 4, DH + 4); cx.clip();
+  try { cx.drawImage(img, 0, 0, DW, DH); } catch (e) { }
+  cx.restore();
+}
+
 function drawFrame(t) {
   if (!state.clips.length) return;
   const i = clipIndexAt(t);
   if (i < 0) return;
   const clip = state.clips[i];
   const local = t - clip._start;
-  const TD = Math.min(.55, clip.dur * .5);
+  const TD = Math.min(.5, clip.dur * .5);
   const trans = clip.trans || 'none';
   if (i > 0 && trans !== 'none' && local < TD) {
     const p = easeInOut(clamp(local / TD, 0, 1));
+    const rest = 1 - p;
     const prev = state.clips[i - 1];
-    if (trans === 'fade') {
-      drawClip(prev, prev.dur);
-      drawClip(clip, local, { alpha: p });
-    } else if (trans === 'blur') {
-      drawClip(clip, local);
-      drawClip(prev, prev.dur, { alpha: 1 - p, filter: 'blur(' + (p * 26).toFixed(1) + 'px)' });
-    } else if (trans === 'flash') {
-      drawClip(p < .5 ? prev : clip, p < .5 ? prev.dur : local);
-      cx.save(); cx.globalAlpha = Math.sin(p * Math.PI) * .96;
-      cx.fillStyle = '#FFFDF8'; cx.fillRect(0, 0, DW, DH); cx.restore();
-    } else if (trans === 'dip') {
-      drawClip(p < .5 ? prev : clip, p < .5 ? prev.dur : local);
-      cx.save(); cx.globalAlpha = (1 - Math.abs(p - .5) * 2) * .9;
-      cx.fillStyle = '#F7EDE1'; cx.fillRect(0, 0, DW, DH); cx.restore();
-    } else if (trans === 'zoomIn') {
-      drawClip(prev, prev.dur);
-      drawClip(clip, local, { alpha: p, scale: 1 + .16 * (1 - p) });
-    } else if (trans === 'zoomOut') {
-      drawClip(prev, prev.dur);
-      drawClip(clip, local, { alpha: p, scale: .84 + .16 * p });
-    } else if (trans === 'slide') {
-      drawClip(prev, prev.dur, { dx: -p * DW });
-      drawClip(clip, local, { dx: (1 - p) * DW });
-    } else if (trans === 'slideRight') {
-      drawClip(prev, prev.dur, { dx: p * DW });
-      drawClip(clip, local, { dx: -(1 - p) * DW });
-    } else if (trans === 'slideUp') {
-      drawClip(prev, prev.dur, { dy: -p * DH });
-      drawClip(clip, local, { dy: (1 - p) * DH });
-    } else if (trans === 'whip') {
-      drawClip(prev, prev.dur, { dx: -p * DW * 1.15, filter: 'blur(' + (p * 13).toFixed(1) + 'px)' });
-      drawClip(clip, local, { dx: (1 - p) * DW * 1.15, filter: 'blur(' + ((1 - p) * 13).toFixed(1) + 'px)' });
+    /* 순서 중요: 새 컷을 먼저 꽉 차게 그리고, 이전 화면을 위에서 걷어 냅니다.
+       (예전에는 이전 화면을 깔고 새 컷을 반투명으로 올려 두 장면이 겹쳐 보였어요) */
+    if (trans === 'flash' || trans === 'dip') {
+      if (p < .5) drawStill(outgoingStill(prev));
+      else drawClip(clip, local);
+      cx.save(); cx.globalAlpha = Math.sin(p * Math.PI) * (trans === 'dip' ? .9 : .96);
+      cx.fillStyle = trans === 'dip' ? '#F7EDE1' : '#FFFDF8';
+      cx.fillRect(0, 0, DW, DH); cx.restore();
+      return;
+    }
+    drawClip(clip, local);
+    const still = outgoingStill(prev);
+    if (trans === 'fade') drawStill(still, { alpha: rest });
+    else if (trans === 'blur') drawStill(blurredStill(still, 18), { alpha: rest });
+    else if (trans === 'zoomIn') drawStill(still, { alpha: rest, scale: 1 + .18 * p });
+    else if (trans === 'zoomOut') drawStill(still, { alpha: rest, scale: 1 - .16 * p });
+    else if (trans === 'slide') drawStill(still, { dx: -p * DW });
+    else if (trans === 'slideRight') drawStill(still, { dx: p * DW });
+    else if (trans === 'slideUp') drawStill(still, { dy: -p * DH });
+    else if (trans === 'whip') {
+      drawStill(blurredStill(still, 12), { dx: -p * DW * 1.15, alpha: Math.max(.05, 1 - p * 1.15) });
+      drawClip(clip, local, { dx: (1 - p) * DW * 1.15 });
     }
     return;
   }
@@ -1735,16 +1866,25 @@ function syncMedia(t, live) {
       const want = clamp(c.start + (t - c._start), c.start, c.start + Math.max(.05, c.dur - .03));
       if (live) {
         if (v.paused) {
-          try { v.currentTime = want; const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
-        } else if (!v.seeking && Math.abs(v.currentTime - want) > .9) {
-          // 재생 중에는 원칙적으로 영상을 건드리지 않아요(끊김의 원인). 크게 어긋났을 때만 한 번 맞춥니다.
+          /* 새 컷이 시작될 때: 무음에서 짧게 올려 시작(딱 소리 방지) */
           try { v.currentTime = want; } catch (e) { }
+          if (elemGain(v)) { try { elemGain(v).cancelScheduledValues(A.ctx.currentTime); elemGain(v).value = .0001; } catch (e) { } }
+          try { const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+          if (v._duckTimer) clearTimeout(v._duckTimer);
+          v._duckTimer = 0;
+          fadeElem(v, 1, .13);
+        } else {
+          wakeElem(v);
+          if (!v.seeking && Math.abs(v.currentTime - want) > .9) {
+            // 재생 중에는 원칙적으로 영상을 건드리지 않아요(끊김의 원인). 크게 어긋났을 때만 한 번 맞춥니다.
+            try { v.currentTime = want; } catch (e) { }
+          }
         }
       } else {
-        if (!v.paused) { try { v.pause(); } catch (e) { } }
+        if (!v.paused) duckPause(v);
         if (Math.abs(v.currentTime - want) > .08) { try { v.currentTime = want; } catch (e) { } }
       }
-    } else if (v !== activeEl && !v.paused) { try { v.pause(); } catch (e) { } }
+    } else if (v !== activeEl && !v.paused) { duckPause(v); }
   });
 
   state.voices.forEach(vc => {
@@ -1778,7 +1918,7 @@ function syncMedia(t, live) {
   });
 }
 function pauseAllMedia() {
-  state.clips.forEach(c => { if (c.kind === 'video') { try { c.el.pause(); } catch (e) { } } });
+  state.clips.forEach(c => { if (c.kind === 'video') duckPause(c.el); });
   state.voices.forEach(v => { try { v.el.pause(); } catch (e) { } });
   if (state.audio.file && state.audio.file.el) { try { state.audio.file.el.pause(); } catch (e) { } }
 }
@@ -1903,7 +2043,8 @@ const IDS = ['fileInput', 'stage', 'stageHint', 'delHandle', 'cv', 'playBtn', 'c
   'vidVol', 'vidVolVal', 'recBtn', 'recLabel', 'recHint', 'voiceList', 'voiceVolWrap', 'voiceVol', 'voiceVolVal',
   'sfxGrid', 'sfxList', 'fitRow', 'zoomRange', 'zoomVal',
   'exportMask', 'expBar', 'expPct', 'expCancel', 'resultMask', 'resultVideo', 'resultInfo', 'resultSave', 'resultClose',
-  'sheetMask', 'sheet', 'sheetTitle', 'sheetBody', 'sheetClose', 'toast'];
+  'sheetMask', 'sheet', 'sheetTitle', 'sheetBody', 'sheetClose', 'toast',
+  'moveBar', 'mbIdx', 'mbSub', 'mbFirst', 'mbPrev', 'mbNext', 'mbLast', 'mbClose'];
 
 function cacheDom() {
   IDS.forEach(id => { el[id] = document.getElementById(id); });
@@ -1994,9 +2135,61 @@ function refreshClipbar() {
     el.clipTitle.innerHTML = `<b>${i + 1}번 컷</b> · ${c.kind === 'video' ? '영상' : '사진'} · ${c.dur.toFixed(1)}초`;
     el.clipSub.textContent = `${(GRADES[c.grade] || GRADES.original).label} · ${(TRANS[c.trans] || TRANS.none).label === '없음' ? '전환 없음' : TRANS[c.trans].label}`;
   } else {
-    el.clipTitle.textContent = state.clips.length ? `${state.clips.length}개 컷 · 컷을 눌러 선택` : '컷을 눌러 선택하세요';
+    el.clipTitle.textContent = state.clips.length ? `${state.clips.length}개 컷 · 사진을 누르면 순서를 바꿀 수 있어요` : '컷을 눌러 선택하세요';
     el.clipSub.textContent = '';
   }
+  syncMoveBar();
+}
+/* 선택한 컷의 순서 이동 바: 타임라인에서 컷을 누르면 바로 뜨고, 엣지에서는 버튼이 잠겨요 */
+function syncMoveBar() {
+  if (!el.moveBar) return;
+  const c = selectedClip();
+  const n = state.clips.length;
+  const i = c ? state.clips.indexOf(c) : -1;
+  const show = !!c && i >= 0 && !state.playing && !state.exporting;
+  if (!show) {
+    el.moveBar.classList.remove('show');
+    el.moveBar.hidden = true;
+    document.body.classList.remove('move-on');
+    return;
+  }
+  el.mbIdx.textContent = (i + 1) + '번 컷';
+  if (n < 2) el.mbSub.textContent = '컷이 하나뿐이라 옮길 곳이 없어요';
+  else if (i === 0) el.mbSub.textContent = `${n}개 중 첫 번째 · 뒤로 보낼 수 있어요`;
+  else if (i === n - 1) el.mbSub.textContent = `${n}개 중 마지막 · 앞으로 보낼 수 있어요`;
+  else el.mbSub.textContent = `${n}개 중 ${i + 1}번째 · 앞뒤로 옮길 수 있어요`;
+  const atHead = n < 2 || i === 0, atTail = n < 2 || i === n - 1;
+  el.mbFirst.disabled = atHead;
+  el.mbPrev.disabled = atHead;
+  el.mbLast.disabled = atTail;
+  el.mbNext.disabled = atTail;
+  el.moveBar.hidden = false;
+  document.body.classList.add('move-on');
+  if (!el.moveBar.classList.contains('show')) requestAnimationFrame(() => {
+    el.moveBar.classList.add('show');
+    keepTimelineVisibleAboveBar();
+  });
+}
+/* 순서 바가 타임라인을 가리지 않게, 필요하면 타임라인 카드를 바 위로 올려 줍니다 */
+function keepTimelineVisibleAboveBar() {
+  const card = el.tlScroll && el.tlScroll.closest('.tl-card');
+  if (!el.moveBar || !card || el.moveBar.hidden) return;
+  const barTop = el.moveBar.getBoundingClientRect().top;
+  const r = card.getBoundingClientRect();
+  if (r.bottom > barTop - 6) {
+    const dy = Math.min(r.bottom - barTop + 14, 260);
+    try { window.scrollBy({ top: dy, behavior: 'smooth' }); } catch (e) { window.scrollBy(0, dy); }
+  }
+}
+function revealClipInTimeline(c) {
+  const sc = el.tlScroll;
+  if (!sc || !c) return;
+  const p = pps();
+  const x0 = PAD + c._start * p;
+  const x1 = x0 + Math.max(22, c.dur * p - 3);
+  const vw = sc.clientWidth || 340;
+  if (x0 < sc.scrollLeft + 6) sc.scrollLeft = Math.max(0, x0 - 18);
+  else if (x1 > sc.scrollLeft + vw - 6) sc.scrollLeft = Math.min(Math.max(0, sc.scrollWidth - vw), x1 - vw + 18);
 }
 function syncInspector() {
   const o = selectedOverlay();
@@ -2221,7 +2414,13 @@ function clipAction(act) {
   if (!c) { toast('아래 타임라인에서 컷을 먼저 눌러 주세요'); return; }
   const i = state.clips.indexOf(c);
   if (act === 'first' || act === 'last' || act === 'prev' || act === 'next') {
-    if (state.clips.length < 2) return;
+    const n = state.clips.length;
+    if (n < 2) { toast('컷이 하나뿐이라 순서를 바꿀 곳이 없어요'); return; }
+    if (act === 'first' && i === 0) { toast('이미 맨 앞 컷이에요'); return; }
+    if (act === 'prev' && i === 0) { toast('첫 번째 컷이라 더 앞으로는 못 가요 🙂'); return; }
+    if (act === 'last' && i === n - 1) { toast('이미 맨 뒤 컷이에요'); return; }
+    if (act === 'next' && i === n - 1) { toast('마지막 컷이라 더 뒤로는 못 가요 🙂'); return; }
+    if (state.playing) pause();
     snapshot();
     state.clips.splice(i, 1);
     let ni = i;
@@ -2231,8 +2430,17 @@ function clipAction(act) {
     else if (act === 'next') ni = Math.min(state.clips.length, i + 1);
     state.clips.splice(ni, 0, c);
     recalc();
-    select({ type: 'clip', id: c.id }); refreshAll(); render();
-    toast('컷 순서를 바꿨어요');
+    state.playhead = c._start;          // 옮긴 컷의 새 위치로 재생바를 맞춥니다
+    select({ type: 'clip', id: c.id });  // 선택·타임라인·미리보기 즉시 갱신
+    refreshAll();
+    render();
+    updateTimeUI();
+    revealClipInTimeline(c);
+    syncMoveBar();
+    keepTimelineVisibleAboveBar();
+    const pos = state.clips.indexOf(c) + 1;
+    const extra = act === 'first' ? ' (맨 앞으로)' : act === 'last' ? ' (맨 뒤로)' : '';
+    toast(`${pos}번째로 옮겼어요${extra}`, { undo: true });
   } else if (act === 'split') splitClip();
   else if (act === 'clone') cloneClip();
   else if (act === 'len') openLengthSheet();
@@ -2308,7 +2516,11 @@ function openGradeSheet() {
       <span class="ocheck">${c.grade === id ? '✓' : ''}</span>
     </button>`;
   }).join('');
-  openSheet('색감 고르기', `<p class="sheet-desc">사진·영상 분위기를 한 번에 바꿔요. 물론 저장한 영상에도 그대로 담겨요.</p>${rows}`);
+  openSheet('색감 고르기', `<p class="sheet-desc">사진·영상 분위기를 한 번에 바꿔요. 물론 저장한 영상에도 그대로 담겨요.</p>${rows}
+    <div class="sheet-foot">
+      <button class="btn ghost" data-apply-all="grade">전체 컷에 적용</button>
+      <button class="btn primary" data-sheet-done>확인</button>
+    </div>`);
 }
 function openTransSheet() {
   const c = needClip(); if (!c) return;
@@ -2320,7 +2532,11 @@ function openTransSheet() {
       <span class="ocheck">${(c.trans || 'none') === id ? '✓' : ''}</span>
     </button>`;
   }).join('');
-  openSheet('장면 전환', `<p class="sheet-desc">컷이 바뀔 때 어떻게 넘어갈지 골라요. 첫 컷에는 적용되지 않아요.</p>${rows}`);
+  openSheet('장면 전환', `<p class="sheet-desc">컷이 바뀔 때 어떻게 넘어갈지 골라요. 첫 컷에는 적용되지 않아요.<br>아래 <b>전체 컷에 적용</b>을 누르면 모든 컷을 한 번에 바꿔요.</p>${rows}
+    <div class="sheet-foot">
+      <button class="btn ghost" data-apply-all="trans">전체 컷에 적용</button>
+      <button class="btn primary" data-sheet-done>확인</button>
+    </div>`);
 }
 function openLengthSheet() {
   const c = needClip(); if (!c) return;
@@ -2330,7 +2546,10 @@ function openLengthSheet() {
     <p class="sheet-desc">${isVid ? '이 영상 컷이 몇 초 동안 보일지 정해요.' : '이 사진이 몇 초 동안 보일지 정해요.'}</p>
     <div class="row" style="margin-bottom:4px"><span class="sec-title" style="margin:0">길이</span><span class="val" id="lenVal">${c.dur.toFixed(1)}초</span></div>
     <input type="range" id="lenRange" min="0.5" max="${max.toFixed(1)}" step="0.5" value="${Math.min(c.dur, max).toFixed(1)}">
-    <button class="btn primary wide" id="lenOk" style="margin-top:14px">확인</button>`);
+    <div class="sheet-foot">
+      <button class="btn ghost" data-apply-all="len">전체 컷에 적용</button>
+      <button class="btn primary" data-sheet-done>확인</button>
+    </div>`);
   const r = $('#lenRange', el.sheetBody);
   r.addEventListener('input', () => {
     const v = +r.value;
@@ -2338,7 +2557,47 @@ function openLengthSheet() {
     if (lv) lv.textContent = v.toFixed(1) + '초';
     c.dur = v; recalc(); fixOverlays(); refreshAll(); render();
   });
-  $('#lenOk', el.sheetBody).addEventListener('click', () => { closeSheet(); toast('길이를 바꿨어요 ⏱'); });
+}
+/* 고른 항목에만 체크 표시를 옮깁니다 (시트를 닫지 않고 여러 번 골라 볼 수 있게) */
+function markSheetOpts(kind, val) {
+  el.sheetBody.querySelectorAll('.opt').forEach(b => {
+    const k = kind === 'grade' ? b.dataset.grade : b.dataset.trans;
+    const on = k === val;
+    b.classList.toggle('active', on);
+    const ck = b.querySelector('.ocheck');
+    if (ck) ck.textContent = on ? '✓' : '';
+  });
+}
+/* 전체 컷에 한 번에 적용: 색감 / 전환 / 길이 */
+function applyToAllClips(kind) {
+  const c = needClip();
+  if (!c) { toast('컷을 먼저 눌러 주세요'); return; }
+  const n = state.clips.length;
+  if (n < 2) { toast('컷을 하나 더 넣어야 전체 적용이 돼요 🙂'); return; }
+  snapshot();
+  if (kind === 'grade') {
+    state.clips.forEach(x => { x.grade = c.grade; });
+    refreshAll(); render(); refreshTimeline();
+    toast(`${(GRADES[c.grade] || GRADES.original).label} 색감을 ${n}개 컷에 모두 넣었어요 ✨`, { undo: true });
+  } else if (kind === 'trans') {
+    const v = c.trans || 'none';
+    state.clips.forEach((x, i) => { x.trans = i === 0 ? 'none' : v; });
+    state.sel = { type: 'clip', id: c.id };
+    refreshAll(); render(); refreshTimeline();
+    toast(`${TRANS[v].label} 전환을 ${n - 1}개 컷에 모두 넣었어요 ✨`, { undo: true });
+  } else if (kind === 'len') {
+    const v = c.dur;
+    let cut = 0;
+    state.clips.forEach(x => {
+      const max = x.kind === 'video' ? Math.max(.5, Math.min(60, (x.el.duration || x.dur) - x.start)) : 15;
+      const d = Math.min(v, max);
+      if (d < v - .05) cut++;
+      x.dur = d;
+    });
+    recalc(); fixOverlays(); refreshAll(); render(); refreshTimeline();
+    toast(`모든 컷을 ${v.toFixed(1)}초로 맞췄어요${cut ? ` (${cut}개는 원본 영상 길이에 맞춰 줄었어요)` : ''}`, { undo: true });
+  }
+  syncMoveBar();
 }
 /* ── 프리뷰 해상도 ─────────────────────────────────────────── */
 // 재생할 때는 화면에 보이는 크기만큼만 그려서 부드럽게, 멈췄을 때·저장할 때는 1080×1920 원본으로 선명하게.
@@ -2408,6 +2667,7 @@ function play() {
   el.playBtn.textContent = '❚❚';
   el.playBtn.classList.add('playing');
   startAudio(state.playhead);
+  syncMoveBar();
   requestAnimationFrame(playLoop);
 }
 function playLoop() {
@@ -2442,6 +2702,7 @@ function pause() {
   if (was) stopAudio();
   setRenderScale(1);
   render();
+  syncMoveBar();
 }
 function togglePlay() { if (state.playing) pause(); else play(); }
 function seek(t) {
@@ -2981,6 +3242,11 @@ function bindEvents() {
     const b = e.target.closest('[data-act]');
     if (b) clipAction(b.dataset.act);
   });
+  if (el.moveBar) el.moveBar.addEventListener('click', e => {
+    if (e.target.closest('#mbClose')) { select(null); return; }
+    const b = e.target.closest('[data-move]');
+    if (b && !b.disabled) clipAction(b.dataset.move);
+  });
   el.delHandle.addEventListener('click', e => {
     e.stopPropagation();
     const o = selectedOverlay();
@@ -2990,16 +3256,19 @@ function bindEvents() {
   el.sheetClose.addEventListener('click', closeSheet);
   el.sheetMask.addEventListener('click', e => { if (e.target === el.sheetMask) closeSheet(); });
   el.sheetBody.addEventListener('click', e => {
+    if (e.target.closest('[data-sheet-done]')) { closeSheet(); return; }
+    const all = e.target.closest('[data-apply-all]');
+    if (all) { applyToAllClips(all.dataset.applyAll); return; }
     const g = e.target.closest('[data-grade]');
     if (g) {
       const c = needClip();
-      if (c) { c.grade = g.dataset.grade; render(); refreshTimeline(); refreshClipbar(); closeSheet(); toast((GRADES[c.grade] || GRADES.original).label + ' 색감을 입혔어요'); }
+      if (c) { c.grade = g.dataset.grade; render(); refreshTimeline(); refreshClipbar(); markSheetOpts('grade', c.grade); toast((GRADES[c.grade] || GRADES.original).label + ' 색감을 입혔어요'); }
       return;
     }
     const t = e.target.closest('[data-trans]');
     if (t) {
       const c = needClip();
-      if (c) { c.trans = t.dataset.trans; render(); refreshTimeline(); refreshClipbar(); closeSheet(); toast(TRANS[c.trans].label + ' 전환을 넣었어요'); }
+      if (c) { c.trans = t.dataset.trans; render(); refreshTimeline(); refreshClipbar(); markSheetOpts('trans', c.trans); toast(TRANS[c.trans].label + ' 전환을 넣었어요'); }
     }
   });
 
