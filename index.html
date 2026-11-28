@@ -1905,8 +1905,8 @@ function overlayMotion(o, t) {
     case 'soft': st.alpha = c; st.dy = (1 - c) * o.size * .16; break;
     case 'slam': st.scale = 1.55 - .55 * c; st.alpha = clamp(p * 2.8, 0, 1); break;
     case 'pop': st.scale = .55 + .45 * back; st.alpha = clamp(p * 3.2, 0, 1); break;
-    case 'slideUp': st.dy = (1 - c) * o.size * .8; st.alpha = c; break;
-    case 'rise': st.dy = (1 - c) * o.size * 1.6; st.alpha = clamp(p * 1.8, 0, 1); break;
+    case 'slideUp': st.dy = (1 - c) * o.size * 1.05; st.alpha = c; break;
+    case 'rise': st.dy = (1 - c) * o.size * 1.9; st.alpha = clamp(p * 1.8, 0, 1); break;
     case 'type': st.reveal = p; st.perChar = true; break;
     case 'slideLeft': st.dx = -(1 - c) * DW * .22; st.alpha = c; break;
   }
