@@ -204,6 +204,8 @@ body.move-on .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .clip-block.first{border-top-left-radius:7px;border-bottom-left-radius:7px}
 .clip-block.last{border-top-right-radius:7px;border-bottom-right-radius:7px}
 .clip-block .cb-thumb{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.95}
+/* v3.1: 아이폰에서 길게 누를 때 글자 선택·이미지 콜아웃이 뜨지 않도록 */
+.clip-block *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .clip-block .cb-idx{position:absolute;left:4px;top:3px;font-size:9px;font-weight:800;color:#fff;background:rgba(70,45,35,.55);border-radius:5px;padding:1px 4px;line-height:1.3}
 .clip-block .cb-dur{position:absolute;left:4px;bottom:3px;font-size:8.5px;font-weight:700;color:#fff;background:rgba(70,45,35,.5);border-radius:4px;padding:0 3px;line-height:1.5}
 .clip-block .cb-trans{position:absolute;right:3px;top:3px;font-size:10px;background:rgba(255,253,250,.85);border-radius:5px;padding:0 3px;line-height:1.4}
