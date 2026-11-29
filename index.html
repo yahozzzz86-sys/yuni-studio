@@ -394,6 +394,26 @@ input[type=range]:disabled{opacity:.4}
   box-shadow:0 3px 12px rgba(140,90,75,.4);transform:translate(-50%,-50%);touch-action:none;-webkit-user-select:none;user-select:none}
 .sz-handle:active{transform:translate(-50%,-50%) scale(.94)}
 .sz-handle::before{content:'';position:absolute;inset:-9px;border-radius:50%}
+/* v3.2: 선택한 자막 오른쪽 위 '바로 고치기' 손잡이 */
+.edit-handle{position:absolute;z-index:4;width:30px;height:30px;border-radius:50%;background:#FFFDFB;border:2px solid var(--rose-deep);
+  color:var(--rose-deep);font-size:13px;line-height:1;display:grid;place-items:center;padding:0;
+  box-shadow:0 3px 12px rgba(140,90,75,.34);transform:translate(-50%,-50%);touch-action:none;-webkit-user-select:none;user-select:none}
+.edit-handle:active{transform:translate(-50%,-50%) scale(.94)}
+.edit-handle::before{content:'';position:absolute;inset:-9px;border-radius:50%}
+/* v3.2: 캔버스에서 자막을 바로 고치는 입력창 */
+.inline-edit{position:relative;margin:2px 10px 6px;background:#FFFDFB;border:2px solid var(--rose);border-radius:14px;
+  box-shadow:0 8px 22px rgba(140,90,75,.20);padding:9px 10px}
+.inline-edit[hidden]{display:none}
+.inline-edit .ie-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--rose-deep)}
+.inline-edit .ie-head .sp{flex:1}
+.inline-edit textarea{width:100%;border:1px solid #EFE0D2;border-radius:10px;background:#FFF9F3;color:var(--ink);
+  font-size:15px;line-height:1.35;padding:9px 10px;resize:none;outline:none;font-family:inherit}
+.inline-edit textarea:focus{border-color:var(--rose);background:#fff}
+.inline-edit .ie-btns{display:flex;gap:6px;margin-top:6px}
+.inline-edit .ie-btn{flex:1;border:1px solid #EFE0D2;background:#fff;color:var(--ink-2);border-radius:10px;padding:8px 6px;
+  font-size:12px;font-weight:800;font-family:inherit}
+.inline-edit .ie-btn.done{background:var(--rose);border-color:var(--rose);color:#fff}
+.inline-edit .ie-btn:active{transform:scale(.98)}
 .cb-title b{font-weight:800}
 input[type=range]{touch-action:pan-y}
 </style>
@@ -412,7 +432,7 @@ input[type=range]{touch-action:pan-y}
           <circle cx="8.6" cy="7.6" r="1.2" fill="#C87A65"/>
         </svg>
       </span>
-      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v3.1</span></h1>
+      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v3.2</span></h1>
     </div>
     <label class="btn-add">＋ 사진·영상 넣기
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
@@ -425,7 +445,8 @@ input[type=range]{touch-action:pan-y}
       <div class="stage" id="stage">
         <canvas id="cv"></canvas>
         <button class="del-handle" id="delHandle" hidden aria-label="선택한 요소 삭제">✕</button>
-        <button class="sz-handle" id="szHandle" hidden aria-label="선택한 요소 크기 조절">⇲</button>
+        <button class="sz-handle" id="szHandle" hidden aria-label="선택한 요소 크기 조절">↘</button>
+        <button class="edit-handle" id="editHandle" hidden aria-label="자막 글자 고치기">✏️</button>
         <div class="stage-hint" id="stageHint">
           <div class="sh-emoji">🎬</div>
           <p class="sh-1">① 위의 <b>＋ 사진·영상 넣기</b><br>버튼을 눌러 주세요</p>
@@ -435,6 +456,18 @@ input[type=range]{touch-action:pan-y}
         </div>
       </div>
     </section>
+
+    <!-- v3.2: 캔버스에서 자막을 바로 고치는 입력창 -->
+    <div class="inline-edit" id="inlineEdit" hidden>
+      <div class="ie-head"><span id="inlineWho">✏️ 자막 고치기</span><span class="sp"></span><span id="inlineSizeLabel">76</span></div>
+      <textarea id="inlineText" rows="2" placeholder="자막 내용을 써 주세요"></textarea>
+      <div class="ie-btns">
+        <button class="ie-btn" id="inlineSmaller">가− 작게</button>
+        <button class="ie-btn" id="inlineBigger">가+ 크게</button>
+        <button class="ie-btn" id="inlineClose">닫기</button>
+        <button class="ie-btn done" id="inlineDone">완료</button>
+      </div>
+    </div>
 
     <!-- 재생 & 저장 -->
     <section class="transport">
@@ -607,9 +640,10 @@ input[type=range]{touch-action:pan-y}
         <div class="sec">
           <div class="sec-title">배경음악 <span class="mini">저작권 걱정 없는 무료 음악</span></div>
           <div id="bgmList"></div>
-          <label class="btn ghost wide" style="margin-top:7px">🎵 내 MP3 · M4A 넣기
-            <input type="file" id="bgmFile" accept="audio/*,.mp3,.m4a" hidden>
+          <label class="btn ghost wide" style="margin-top:7px">🎵 내 음악 넣기
+            <input type="file" id="bgmFile" accept="audio/*,.mp3,.m4a,.wav,.aiff,.aac,.ogg,.flac" hidden>
           </label>
+          <p class="hint" id="bgmFileHint">폰 파일 앱에 있는 MP3·M4A·WAV를 그대로 쓸 수 있어요.</p>
           <div class="file-tag" id="bgmFileTag" hidden><span id="bgmFileName"></span><button class="bgm-play" id="bgmFilePlay">▶</button><button class="tag-x" id="bgmFileRemove">✕</button></div>
           <div class="row" style="margin:12px 0 2px"><span class="sec-title" style="margin:0">음악 크기</span><span class="val" id="bgmVolVal">50%</span></div>
           <input type="range" id="bgmVol" min="0" max="100" value="50">
@@ -817,7 +851,7 @@ const BGM_PRESETS = {
     mel: [[72, 76, 79, 76], [74, 79, 83, 79], [72, 76, 81, 76], [77, 81, 84, 79]]
   },
   dawn: {
-    label: '잔잔한 새벽 감성', emoji: '🌙', desc: '조용하고 포근하게', bpm: 64, style: 'dawn',
+    vol: 1.2, label: '잔잔한 새벽 감성', emoji: '🌙', desc: '조용하고 포근하게', bpm: 64, style: 'dawn',
     bars: [
       { bass: 38, chord: [50, 53, 57, 60] }, { bass: 43, chord: [43, 47, 50, 55] },
       { bass: 36, chord: [48, 52, 55, 59] }, { bass: 41, chord: [41, 45, 48, 53] }
@@ -863,7 +897,7 @@ const BGM_PRESETS = {
     mel: [[72, 76, 79, 84], [79, 83, 86, 91], [77, 81, 84, 89], [74, 78, 81, 86]]
   },
   ambient: {
-    label: '몽환적인 앰비언트', emoji: '🌌', desc: '구름 같은 잔잔한 소리', bpm: 56, style: 'ambient',
+    vol: 1.6, label: '몽환적인 앰비언트', emoji: '🌌', desc: '구름 같은 잔잔한 소리', bpm: 56, style: 'ambient',
     bars: [
       { bass: 41, chord: [53, 57, 60, 65] }, { bass: 43, chord: [55, 59, 62, 67] },
       { bass: 36, chord: [48, 52, 55, 60] }, { bass: 38, chord: [50, 54, 57, 62] }
@@ -895,7 +929,7 @@ const BGM_PRESETS = {
     mel: [[74, 77, 81, 86], [79, 82, 86, 89], [77, 81, 84, 88], [72, 76, 79, 84]]
   },
   winterPixel: {
-    label: '겨울 픽셀', emoji: '❄️', desc: '포근한 겨울 피아노', bpm: 76, style: 'winter',
+    vol: 1.4, label: '겨울 픽셀', emoji: '❄️', desc: '포근한 겨울 피아노', bpm: 76, style: 'winter',
     bars: [
       { bass: 41, chord: [53, 57, 60, 65] }, { bass: 36, chord: [48, 52, 55, 60] },
       { bass: 43, chord: [55, 59, 62, 67] }, { bass: 38, chord: [50, 54, 57, 62] }
@@ -919,7 +953,7 @@ const BGM_PRESETS = {
     mel: [[84, 88, 91, 96], [81, 86, 89, 93], [88, 91, 96, 100], [84, 88, 91, 96]]
   },
   rainyDay: {
-    label: '비 오는 날', emoji: '🌧', desc: '잔잔한 빗소리 무드', bpm: 58, style: 'rain',
+    vol: 1.7, label: '비 오는 날', emoji: '🌧', desc: '잔잔한 빗소리 무드', bpm: 58, style: 'rain',
     bars: [
       { bass: 38, chord: [50, 53, 57, 62] }, { bass: 41, chord: [53, 57, 60, 65] },
       { bass: 36, chord: [48, 52, 55, 60] }, { bass: 43, chord: [55, 59, 62, 67] }
@@ -1055,14 +1089,45 @@ const A = {
       bgmComp.threshold.value = -20; bgmComp.knee.value = 24; bgmComp.ratio.value = 3;
       bgmComp.attack.value = .008; bgmComp.release.value = .25;
     } catch (e) { }
-    this.synthBus = ctx.createGain(); this.synthBus.gain.value = .9;
+    this.synthBus = ctx.createGain(); this.synthBus.gain.value = 1.0;
     this.synthBus.connect(bgmLP); bgmLP.connect(bgmComp); bgmComp.connect(this.bgmBus);
+    /* v3.2: 내장 음악이 '전자음'처럼 들리지 않도록 작은 방(스튜디오) 울림을 더합니다.
+       짧게 잦아지는 노이즈로 만든 임펄스라 저작권 걱정 없고, 연산도 가벼워요. */
+    try {
+      const ir = makeReverbIR(ctx, 1.9, 2.6);
+      if (ir) {
+        const conv = ctx.createConvolver(); conv.buffer = ir;
+        const send = ctx.createGain(); send.gain.value = .30;
+        const wet = ctx.createGain(); wet.gain.value = .34;
+        const wetLP = ctx.createBiquadFilter(); wetLP.type = 'lowpass'; wetLP.frequency.value = 4200; wetLP.Q.value = .3;
+        bgmComp.connect(send); send.connect(conv); conv.connect(wetLP); wetLP.connect(wet); wet.connect(this.bgmBus);
+      }
+    } catch (e) { }
     this.bgmBus.connect(master);
     [this.videoBus, this.sfxBus, this.voiceBus].forEach(n => n.connect(master));
     return ctx;
   },
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => { }); }
 };
+
+/* v3.2: 따뜻한 공간 울림(리버브)용 임펄스. 짧게 잦아드는 스테레오 노이즈입니다. */
+function makeReverbIR(ctx, sec, decay) {
+  try {
+    const rate = ctx.sampleRate, len = Math.max(1, Math.floor(rate * sec));
+    const buf = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const k = i / len;
+        const n = (Math.random() * 2 - 1) * Math.pow(1 - k, decay);
+        lp = lp * .62 + n * .38;            // 살짝 걸러 부드러운 잔향으로
+        d[i] = i < rate * .02 ? n * (i / (rate * .02)) : lp;
+      }
+    }
+    return buf;
+  } catch (e) { return null; }
+}
 
 function routeEl(mediaEl, bus) {
   if (!mediaEl || !bus) return null;   // 버스가 없을 때 소스를 만들면 영상 소리가 영영 사라져요
@@ -1103,10 +1168,16 @@ function fadeElem(el, to, sec) {
   if (!g || !A.ctx) return false;
   try {
     const now = A.ctx.currentTime;
-    if (typeof g.cancelAndHoldAtTime === 'function') g.cancelAndHoldAtTime(now);
-    else g.cancelScheduledValues(now);
-    g.setValueAtTime(Math.max(g.value, .0001), now);
-    g.linearRampToValueAtTime(Math.max(to, .0001), now + Math.max(.001, sec));
+    /* v3.2: cancelAndHoldAtTime은 '지금 볼륨을 그대로 붙잡고' 거기서부터 부드럽게 움직입니다.
+       예전처럼 g.value를 다시 읽어 넣으면 아이폰에서 값이 튀어 '딱/지직' 소리가 났어요. */
+    if (typeof g.cancelAndHoldAtTime === 'function') {
+      g.cancelAndHoldAtTime(now);
+      g.linearRampToValueAtTime(Math.max(to, .0001), now + Math.max(.001, sec));
+    } else {
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(g.value, .0001), now);
+      g.linearRampToValueAtTime(Math.max(to, .0001), now + Math.max(.001, sec));
+    }
     return true;
   } catch (e) { return false; }
 }
@@ -1187,18 +1258,26 @@ function playSfx(kind, when) {
 }
 
 /* ── 내장 BGM 합성 ──────────────────────────────────────────── */
+/* v3.2: 피아노·기타 소리만 둥둥 뜨지 않도록, 잔잔한 곡은 마디마다 은은한 패드를 깔아 줍니다. */
+const WARM_BED = { lofi: 1, chill: 1, dawn: 1, ambient: 1, winter: 1, lofiVlog: 1, rain: 1, acoustic: 1 };
 function genStep(p, step) {
   const pos = ((step % 64) + 64) % 64;
   const bar = Math.floor(pos / 16), s = pos % 16;
   const ch = p.bars[bar % p.bars.length];
   const out = [];
+  if (s === 0 && WARM_BED[p.style]) {
+    ch.chord.forEach((m, i) => out.push({ midi: m, dur: 3.8, inst: 'pad', gain: .016 + i * .002, off: i * .04 }));
+  }
   if (p.style === 'lofi') {
-    if (s === 0) out.push({ midi: ch.bass, dur: 1.5, inst: 'bass', gain: .28 });
-    if (s === 8) out.push({ midi: ch.bass + 12, dur: .7, inst: 'bass', gain: .14 });
-    const arp = { 2: 0, 5: 1, 9: 2, 12: 3 };
-    if (arp[s] !== undefined) out.push({ midi: ch.chord[arp[s]] + 12, dur: .55, inst: 'piano', gain: .11 });
-    if (s === 6 && bar % 2 === 1) out.push({ midi: ch.chord[2] + 24, dur: 1.0, inst: 'bell', gain: .045 });
-    if (s === 4 || s === 12) out.push({ midi: 0, dur: .04, inst: 'hat', gain: .035 });
+    /* v3.2: 로파이 피아노 컴핑 — 낮은 음은 길게, 화음은 살짝 늦게 들어가고
+       높은 음은 전기피아노(ep)로 아주 작게 얹어 공간을 채웁니다. */
+    if (s === 0) out.push({ midi: ch.bass, dur: 2.4, inst: 'bass', gain: .22 });
+    if (s === 10) out.push({ midi: ch.bass + 7, dur: .8, inst: 'bass', gain: .1 });
+    const comp = { 0: [0, 1, 2], 6: [1, 2, 3], 12: [0, 2, 3] };
+    if (comp[s]) comp[s].forEach((k, i) => out.push({ midi: ch.chord[k] + 12, dur: .95 - i * .05, inst: 'piano', gain: .072 - i * .008, off: i * .022 }));
+    const arp = { 3: 0, 9: 2, 14: 3 };
+    if (arp[s] !== undefined) out.push({ midi: ch.chord[arp[s]] + 24, dur: .8, inst: 'ep', gain: .032 });
+    if (s === 4 || s === 12) out.push({ midi: 0, dur: .04, inst: 'hat', gain: .022 });
   } else if (p.style === 'vlog') {
     if (s === 0 || s === 3 || s === 8 || s === 11) out.push({ midi: ch.bass, dur: .3, inst: 'bass', gain: .23 });
     if (s === 2 || s === 6 || s === 10 || s === 14) out.push({ midi: ch.chord[(s / 2) % 4] + 12, dur: .17, inst: 'pluck', gain: .07 });
@@ -1259,12 +1338,13 @@ function genStep(p, step) {
     if (s === 5) out.push({ midi: ch.chord[2] + 24, dur: 2.4, inst: 'bell', gain: .04 });
     if (s === 12) out.push({ midi: ch.chord[1] + 24, dur: 2.0, inst: 'bell', gain: .03 });
   } else if (p.style === 'chill') {
-    if (s === 0) out.push({ midi: ch.bass, dur: 2.0, inst: 'bass', gain: .26 });
-    if (s === 10) out.push({ midi: ch.bass + 12, dur: .9, inst: 'bass', gain: .12 });
-    const arp = { 3: 0, 7: 1, 11: 2 };
-    if (arp[s] !== undefined) out.push({ midi: ch.chord[arp[s]] + 12, dur: .7, inst: 'piano', gain: .1 });
-    if (s === 14 && bar % 2 === 1) out.push({ midi: ch.chord[3] + 24, dur: 1.3, inst: 'bell', gain: .04 });
-    if (s === 4 || s === 12) out.push({ midi: 0, dur: .04, inst: 'hat', gain: .03 });
+    if (s === 0) out.push({ midi: ch.bass, dur: 2.4, inst: 'bass', gain: .22 });
+    if (s === 10) out.push({ midi: ch.bass + 12, dur: .9, inst: 'bass', gain: .09 });
+    /* 피아노 대신 전기피아노로 부드럽게 */
+    const comp = { 1: [1, 2], 6: [0, 2, 3], 11: [1, 3] };
+    if (comp[s]) comp[s].forEach((k, i) => out.push({ midi: ch.chord[k] + 12, dur: .85, inst: 'ep', gain: .05, off: i * .03 }));
+    if (s === 14 && bar % 2 === 1) out.push({ midi: ch.chord[3] + 24, dur: 1.3, inst: 'bell', gain: .026 });
+    if (s === 4 || s === 12) out.push({ midi: 0, dur: .04, inst: 'hat', gain: .02 });
   } else if (p.style === 'lofiVlog') {
     const mel = p.mel[bar % p.mel.length];
     if (s === 0 || s === 8) out.push({ midi: ch.bass, dur: .9, inst: 'bass', gain: .24 });
@@ -1358,41 +1438,73 @@ function scheduleNote(ev, when) {
 
   if (ev.inst === 'bass') {
     const e = noteEnv(ctx, bus, when, ev.gain, ev.dur, .02, 'decay'); gains.push(e.g);
-    const o = mk('sine', midiHz(ev.midi)), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 320; lp.Q.value = .5;
-    o.connect(lp); lp.connect(e.g);
-    o.start(when); o.stop(e.endAt + .06);
-  } else if (ev.inst === 'piano') {
-    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.7, .008, 'decay'); gains.push(e.g);
-    const o = mk('triangle', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = .4;
-    const g2 = ctx.createGain(); g2.gain.value = .18;
-    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e.g);
-    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
-  } else if (ev.inst === 'pluck') {
-    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.5, .007, 'decay'); gains.push(e.g);
-    const o = mk('triangle', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = .5;
+    const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 300; lp.Q.value = .5;
     const g2 = ctx.createGain(); g2.gain.value = .16;
     o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e.g);
     o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
+  } else if (ev.inst === 'piano') {
+    /* v3.2: 나무 피아노 느낌 — 배음 4개(1·2·3·4.02)를 각자 세기로 섞고
+       살짝 디튠해 두면 사인이 하나일 때보다 훨씬 따뜻하게 들립니다. */
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.9, .014, 'decay'); gains.push(e.g);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = .35;
+    lp.connect(e.g);
+    [[1, 1, 'triangle'], [2.002, .34, 'sine'], [3.004, .14, 'sine'], [4.02, .055, 'sine']].forEach(([mul, amp, type], idx) => {
+      const o = mk(type, midiHz(ev.midi) * mul);
+      o.detune.value = (idx - 1) * 2.2 + (Math.random() - .5) * 2;
+      const g = ctx.createGain(); g.gain.value = amp;
+      o.connect(g); g.connect(lp);
+      o.start(when); o.stop(e.endAt + .06);
+    });
+  } else if (ev.inst === 'ep') {
+    /* 부드러운 전기 피아노(로파이에 잘 맞는 음색) — 사인 + 2배음, 느린 트레몰로 */
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 2.0, .02, 'decay'); gains.push(e.g);
+    const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2.004);
+    const g2 = ctx.createGain(); g2.gain.value = .22;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.Q.value = .3;
+    const trem = ctx.createGain(); trem.gain.value = 1;
+    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 4.6;
+    const lg = ctx.createGain(); lg.gain.value = .16;
+    lfo.connect(lg); lg.connect(trem.gain);
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(trem); trem.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
+    lfo.start(when); lfo.stop(e.endAt + .06); oscs.push(lfo);
+  } else if (ev.inst === 'pluck') {
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.6, .008, 'decay'); gains.push(e.g);
+    const o = mk('triangle', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2100; lp.Q.value = .45;
+    const g2 = ctx.createGain(); g2.gain.value = .14;
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e.g);
+    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'bell') {
-    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur, .012, 'decay'); gains.push(e.g);
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.25, .014, 'decay'); gains.push(e.g);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = .3;
+    lp.connect(e.g);
     const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 2.01);
-    const g2 = ctx.createGain(); g2.gain.value = .18;
-    o.connect(e.g); o2.connect(g2); g2.connect(e.g);
+    const g2 = ctx.createGain(); g2.gain.value = .14;
+    o.connect(lp); o2.connect(g2); g2.connect(lp);
     o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'pad') {
-    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur, .8, 'sustain'); gains.push(e.g);
-    const o = mk('sine', midiHz(ev.midi)), o2 = mk('triangle', midiHz(ev.midi), 5), lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1000; lp.Q.value = .3;
-    o.connect(lp); o2.connect(lp); lp.connect(e.g);
-    o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
+    /* 무드 패드: 살짝 어긋난 삼각파 3개 + 천천히 열리는 로우패스 → 구름 같은 소리 */
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur, 1.1, 'sustain'); gains.push(e.g);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .25;
+    lp.frequency.setValueAtTime(700, when);
+    lp.frequency.linearRampToValueAtTime(1500, when + Math.min(1.6, ev.dur * .6));
+    lp.connect(e.g);
+    [-7, 0, 7].forEach((det, i) => {
+      const o = mk(i === 1 ? 'sine' : 'triangle', midiHz(ev.midi) * (i === 1 ? 1 : 1));
+      o.detune.value = det;
+      const g = ctx.createGain(); g.gain.value = i === 1 ? .55 : .34;
+      o.connect(g); g.connect(lp);
+      o.start(when); o.stop(e.endAt + .12);
+    });
   } else if (ev.inst === 'marimba') {
-    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.1, .006, 'perc'); gains.push(e.g);
-    const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 4);
-    const g2 = ctx.createGain(); g2.gain.value = .1;
-    o.connect(e.g); o2.connect(g2); g2.connect(e.g);
+    const e = noteEnv(ctx, bus, when, ev.gain, ev.dur * 1.2, .007, 'perc'); gains.push(e.g);
+    const o = mk('sine', midiHz(ev.midi)), o2 = mk('sine', midiHz(ev.midi) * 3.98);
+    const g2 = ctx.createGain(); g2.gain.value = .08;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = .3;
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e.g);
     o.start(when); o.stop(e.endAt + .06); o2.start(when); o2.stop(e.endAt + .06);
   } else if (ev.inst === 'hat' || ev.inst === 'clap') {
     const d = ev.inst === 'hat' ? .045 : .12;
@@ -1400,12 +1512,12 @@ function scheduleNote(ev, when) {
     const s = ctx.createBufferSource(); s.buffer = noiseBuffer();
     const f = ctx.createBiquadFilter();
     f.type = ev.inst === 'hat' ? 'highpass' : 'bandpass';
-    f.frequency.value = ev.inst === 'hat' ? 6200 : 1300;
+    f.frequency.value = ev.inst === 'hat' ? 5400 : 1200;
     if (ev.inst === 'clap') f.Q.value = 1.1;
     s.connect(f);
     if (ev.inst === 'hat') {
       // 쨍한 잡음 대신 부드러운 '칫' 소리가 나도록 위쪽도 잘라 줍니다.
-      const lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 9000; lpf.Q.value = .4;
+      const lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 7000; lpf.Q.value = .4;
       f.connect(lpf); lpf.connect(e.g);
     } else { f.connect(e.g); }
     s.start(when); s.stop(e.endAt + .06); oscs.push(s);
@@ -1441,13 +1553,20 @@ const Music = {
     if (this.nextStep * this.stepDur < musNow - .3) this.nextStep = Math.ceil(musNow / this.stepDur);
     const until = musNow + (document.hidden ? 2.4 : 1.1);
     let guard = 0;
+    /* v3.2: 기계적으로 들리지 않도록 살짝 흔들어 줍니다(휴먼나이즈 + 스윙). */
+    const style = this.preset.style;
+    const swing = (style === 'lofi' || style === 'chill' || style === 'jazz' || style === 'lofiVlog' || style === 'winter')
+      ? this.stepDur * .16 : 0;
     while (this.nextStep * this.stepDur < until && guard++ < 64) {
       const stepTime = this.nextStep * this.stepDur;
-      const when = this.anchorCtx + (stepTime - this.anchorMus);
+      const pos = ((this.nextStep % 64) + 64) % 64;
+      const nudge = (pos % 4 === 2 ? swing : 0) + (Math.random() - .5) * .012;
+      const when = this.anchorCtx + (stepTime - this.anchorMus) + nudge;
       if (when > now - .05) {
         const evs = genStep(this.preset, this.nextStep);
         for (const ev of evs) {
-          const v = scheduleNote(ev, when + (ev.off || 0));
+          const vol = this.preset.vol || 1;
+          const v = scheduleNote({ midi: ev.midi, dur: ev.dur, inst: ev.inst, gain: ev.gain * vol * (.9 + Math.random() * .2), off: ev.off }, when + (ev.off || 0));
           if (v) this.voices.push(v);
         }
       }
@@ -1851,20 +1970,25 @@ function drawOutgoing(prev, next, opt) {
   if (outgoingLive(prev, next)) drawClip(prev, 0, opt);
   else drawStill(outgoingStill(prev), opt);
 }
-/* 흐림은 미리 한 번만 칠해 두고(매 프레임 필터는 폰에서 끊겨요) 필요할 때 꺼내 씀 */
+/* 흐림은 미리 한 번만 칠해 두고(매 프레임 필터는 폰에서 끊겨요) 필요할 때 꺼내 씀
+   v3.2: 아이폰은 캔버스 blur 필터가 아주 느려서(컷마다 덜컥) 큰 캔버스 대신
+   200px짜리 작은 캔버스에 흐리게 칠한 뒤 늘려 그립니다. 흐린 그림이라 작아도 티가 안 나요. */
+const BLUR_W = 200;
 function blurredStill(still, r) {
   if (!still) return null;
   if (!supportsFilter) return still;               // 흐림 미지원(iOS 17 이하)에서는 그냥 반투명으로
-  const k = r * (still.width / DW);
-  if (_still.blurCv && Math.abs(_still.blurR - k) < .5) return _still.blurCv;
-  const c = tempCanvas(still.width, still.height, 'blur');
+  const tw = Math.min(BLUR_W, still.width);
+  const k = r * (tw / DW);
+  if (_still.blurCv && Math.abs(_still.blurR - k) < .15) return _still.blurCv;
+  const th = Math.max(2, Math.round(still.height * (tw / still.width)));
+  const c = tempCanvas(tw, th, 'blur');
   const o = c.getContext('2d');
   try {
     o.clearRect(0, 0, c.width, c.height);
-    o.filter = 'blur(' + k.toFixed(1) + 'px)';
-    o.drawImage(still, 0, 0);
+    o.filter = 'blur(' + k.toFixed(2) + 'px)';
+    o.drawImage(still, 0, 0, tw, th);
     o.filter = 'none';
-  } catch (e) { o.drawImage(still, 0, 0); }
+  } catch (e) { o.drawImage(still, 0, 0, tw, th); }
   _still.blurCv = c; _still.blurR = k;
   return c;
 }
@@ -1907,6 +2031,13 @@ function drawFrame(t) {
       cx.fillRect(0, 0, DW, DH); cx.restore();
       return;
     }
+    /* v3.2: 휘리릭은 '흐린 이전 화면' 위에 새 컷을 한 번만 그립니다.
+       (예전엔 새 컷을 두 번 그려서 컷마다 프레임이 무거웠어요) */
+    if (trans === 'whip') {
+      drawStill(blurredStill(outgoingStill(prev), 12), { dx: -p * DW * 1.15, alpha: Math.max(.05, 1 - p * 1.15) });
+      drawClip(clip, local, { dx: (1 - p) * DW * 1.15 });
+      return;
+    }
     drawClip(clip, local);
     /* 이전 컷이 영상이고 아직 재생 중이면 정지 사진이 아니라 살아 있는 프레임으로 넘깁니다.
        블러·휘리릭은 매 프레임 필터를 걸면 폰에서 끊기므로 미리 흐린 한 장을 씁니다. */
@@ -1917,10 +2048,6 @@ function drawFrame(t) {
     else if (trans === 'slide') drawOutgoing(prev, clip, { dx: -p * DW });
     else if (trans === 'slideRight') drawOutgoing(prev, clip, { dx: p * DW });
     else if (trans === 'slideUp') drawOutgoing(prev, clip, { dy: -p * DH });
-    else if (trans === 'whip') {
-      drawStill(blurredStill(outgoingStill(prev), 12), { dx: -p * DW * 1.15, alpha: Math.max(.05, 1 - p * 1.15) });
-      drawClip(clip, local, { dx: (1 - p) * DW * 1.15 });
-    }
     return;
   }
   drawClip(clip, local);
@@ -2132,19 +2259,25 @@ function drawGuides() {
   cx.restore();
 }
 
-/* v3.0: 컷 전환 순간 빈 프레임이 생기지 않도록 '직전에 그린 화면'을 잠깐 캐시해 둡니다. */
-let _lastFrame = null, _lastFrameAt = 0;
-function captureLastFrame() {
+/* v3.0: 컷 전환 순간 빈 프레임이 생기지 않도록 '직전에 그린 화면'을 잠깐 캐시해 둡니다.
+   v3.2: 재생 중에는 캔버스 전체를 복사하면 아이폰에서 GPU 동기화가 걸려 영상이 덜컥거려서
+   (1) 컷이 끝나기 1초 전부터만, (2) 작은 크기(최대 270×480)로, (3) 0.2초에 한 번만 복사합니다. */
+let _lastFrame = null, _lastFrameAt = 0, _lastFrameKey = '';
+const LAST_MAX_W = 270;
+function captureLastFrame(nearCut) {
   const now = performance.now();
-  if (now - _lastFrameAt < 120) return;
+  if (nearCut && now - _lastFrameAt < 200) return;
+  if (!nearCut && now - _lastFrameAt < 120) return;
   _lastFrameAt = now;
   const w = cv.width, h = cv.height;
   if (!w || !h) return;
+  const k = nearCut ? Math.min(1, LAST_MAX_W / w) : 1;
+  const tw = Math.max(2, Math.round(w * k)), th = Math.max(2, Math.round(h * k));
   if (!_lastFrame) _lastFrame = document.createElement('canvas');
-  if (_lastFrame.width !== w || _lastFrame.height !== h) { _lastFrame.width = w; _lastFrame.height = h; }
+  if (_lastFrame.width !== tw || _lastFrame.height !== th) { _lastFrame.width = tw; _lastFrame.height = th; }
   const g = _lastFrame.getContext('2d');
-  g.clearRect(0, 0, w, h);
-  try { g.drawImage(cv, 0, 0); } catch (e) { }
+  g.clearRect(0, 0, tw, th);
+  try { g.drawImage(cv, 0, 0, tw, th); } catch (e) { }
 }
 function drawLastFrame() {
   if (!_lastFrame || !_lastFrame.width) return;
@@ -2165,13 +2298,17 @@ function render() {
     const cur = ov0.idx >= 0 ? state.clips[ov0.idx] : null;
     const ready = !cur || cur.kind !== 'video' || !cur.el || cur.el.readyState >= 2;
     drawFrame(clamp(t, 0, total));
-    if (ready) captureLastFrame();
+    /* v3.2: 재생 중에는 컷이 끝나기 1초 전부터만 '직전 화면'을 작게 담아 둡니다.
+       (매번 캔버스를 복사하면 아이폰에서 영상이 덜컥거립니다) */
+    const liveNow = state.playing || state.exporting;
+    const remain = cur ? (cur._start + cur.dur) - t : 99;
+    if (ready) captureLastFrame(liveNow && state.clips.length > 1 && remain < 1.0);
   } else drawEmptyBackdrop();
   state.overlays.forEach(o => {
     if (t >= o.start - .0001 && t <= o.end + .0001) drawOverlay(o, t);
   });
   drawGuides();
-  if (!state.exporting) drawSelection();
+  if (!state.exporting && !state.playing) drawSelection();
   updateHandleUI();
   if (!state.motionPreview) syncMedia(t, state.playing || state.exporting);
 }
@@ -2209,8 +2346,8 @@ function handleWorldPos(o, corner) {
   const s = overlaySize(o);
   const w = s.w + 26, h = s.h + 26;
   const a = (o.rot || 0) * Math.PI / 180;
-  const lx = corner === 'br' ? w / 2 : -w / 2;
-  const ly = corner === 'br' ? h / 2 : -h / 2;
+  const lx = corner === 'br' ? w / 2 : (corner === 'tr' ? w / 2 : -w / 2);
+  const ly = corner === 'br' ? h / 2 : (corner === 'tr' ? -h / 2 : -h / 2);
   return { x: o.x * DW + lx * Math.cos(a) - ly * Math.sin(a), y: o.y * DH + lx * Math.sin(a) + ly * Math.cos(a) };
 }
 function toDesign(clientX, clientY) {
@@ -2364,7 +2501,7 @@ function syncMedia(t, live) {
         if (v.paused) {
           /* 새 컷이 시작될 때: 무음에서 짧게 올려 시작(딱 소리 방지) */
           v._holdPause = false;
-          try { v.muted = false; } catch (e) { }
+          if (v.muted) { try { v.muted = false; } catch (e) { } }
           try { v.currentTime = want; } catch (e) { }
           if (elemGain(v)) { try { elemGain(v).cancelScheduledValues(A.ctx.currentTime); elemGain(v).value = .0001; } catch (e) { } }
           try { const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
@@ -2377,7 +2514,8 @@ function syncMedia(t, live) {
           const wasWarm = v._warmStarted;
           v._holdPause = false;
           v._warmStarted = 0; v._warmSeek = 0; v._warmPlay = 0; v._warmKey = '';
-          try { v.muted = false; } catch (e) { }
+          /* v3.2: muted 속성을 매 프레임 건드리면 아이폰에서 오디오 경로가 흔들려 지지직거려요. 바뀔 때만 씁니다. */
+          if (v.muted) { try { v.muted = false; } catch (e) { } }
           wakeElem(v);
           if (wasWarm) fadeElem(v, 1, .13);          // 예열된 컷: 0.13초에 걸쳐 소리를 올리며 이어서 재생
           const tol = state.exporting ? .45 : .9;
@@ -2398,11 +2536,9 @@ function syncMedia(t, live) {
           if (v._duckTimer) { clearTimeout(v._duckTimer); v._duckTimer = 0; }
           fadeElem(v, 0, .09);
         }
-        if (v.paused && !v.ended) {
-          const tail = (v.duration || c.dur) - .02;
-          try { v.currentTime = clamp(c.start + (t - c._start), c.start, Math.max(c.start, tail)); } catch (e) { }
-          try { const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
-        }
+        /* v3.2: 전환 중에 이전 컷을 다시 seek해서 재생하지 않습니다.
+           seek은 아이폰에서 가장 무거운 동작이라 컷마다 덜컥거림·지지직의 원인이었어요.
+           (이미 재생 중이면 그대로 이어 가고, 멈춰 있으면 그린 마지막 프레임을 씁니다) */
       }
     } else if (v !== activeEl) {
       /* 전환이 끝났으면 이제 조용히 멈춥니다 (이미 소리는 줄어 있어요) */
@@ -2495,7 +2631,10 @@ function warmTick(t, idx, ov, live) {
   if (!target._warmSeek) {
     target._warmSeek = 1;
     try { target.preload = 'auto'; } catch (e) { }
-    try { target.currentTime = next.start; } catch (e) { }
+    /* v3.2: 시작 지점이 0이면 굳이 seek하지 않습니다(아이폰에서 seek 한 번이 크게 끊겨요). */
+    if (next.start > .02 && Math.abs(target.currentTime - next.start) > .04) {
+      try { target.currentTime = next.start; } catch (e) { }
+    }
   }
   if (remain <= WARM.play && !target._warmPlay) {
     target._warmPlay = 1;
@@ -2641,10 +2780,12 @@ function updateHandleUI() {
   const hide = () => {
     el.delHandle.hidden = true;
     if (el.szHandle) el.szHandle.hidden = true;
+    if (el.editHandle) el.editHandle.hidden = true;
   };
   if (!o || state.exporting || state.playing || !overlayVisibleAt(o, state.playhead)) { hide(); return; }
   const tl = handleWorldPos(o, 'tl');
   const br = handleWorldPos(o, 'br');
+  const tr = handleWorldPos(o, 'tr');
   const r = cv.getBoundingClientRect();
   const sr = el.stage.getBoundingClientRect();
   if (!r.width || !sr.width) { hide(); return; }
@@ -2661,13 +2802,23 @@ function updateHandleUI() {
     el.szHandle.style.left = b.x + 'px';
     el.szHandle.style.top = b.y + 'px';
   }
+  /* v3.2: 자막은 오른쪽 위에 '바로 고치기' ✏️ 손잡이도 같이 보여 줍니다. */
+  if (el.editHandle) {
+    if (o.kind === 'text') {
+      const c2 = toStage(tr);
+      el.editHandle.hidden = false;
+      el.editHandle.style.left = c2.x + 'px';
+      el.editHandle.style.top = c2.y + 'px';
+    } else el.editHandle.hidden = true;
+  }
 }
 /* ── DOM ──────────────────────────────────────────────────── */
 const el = {};
-const IDS = ['fileInput', 'stage', 'stageHint', 'delHandle', 'cv', 'playBtn', 'curTime', 'totTime', 'saveBtn', 'fmtBadge',
+const IDS = ['fileInput', 'stage', 'stageHint', 'delHandle', 'editHandle', 'cv', 'playBtn', 'curTime', 'totTime', 'saveBtn', 'fmtBadge',
   'clipTitle', 'clipSub', 'clipActions', 'tlAdd', 'tlScroll', 'tlInner', 'tabs',
   'subText', 'startRange', 'endRange', 'startVal', 'endVal', 'addSub', 'delSub', 'subHint', 'subCount',
   'stkSize', 'stkRot', 'stkSizeVal', 'stkRotVal', 'stkGrid', 'stickerFile', 'stkHint', 'szHandle',
+  'inlineEdit', 'inlineText', 'inlineWho', 'inlineSizeLabel', 'inlineSmaller', 'inlineBigger', 'inlineClose', 'inlineDone',
   'ovToClip', 'ovToAll', 'stkToClip', 'stkToAll', 'stkRangeVal',
   'fontGrid', 'fontNow', 'fontHint', 'presetRow', 'sizeRange', 'sizeVal', 'colorRow', 'colorPick',
   'bgRow', 'bgColorRow', 'outlineToggle', 'shadowToggle', 'styleHint',
@@ -2737,11 +2888,15 @@ function select(target) {
     if (target.type === 'overlay' && state.overlays.some(o => o.id === target.id)) sel = { type: 'overlay', id: target.id };
   }
   state.sel = sel;
+  /* v3.2: 다른 요소를 고르면 열려 있던 자막 입력창은 닫습니다. */
+  if (el.inlineEdit && !el.inlineEdit.hidden && !(sel && sel.type === 'overlay' && sel.id === inlineOid)) closeInlineEdit();
   refreshClipbar(); syncInspector(); refreshTimeline(); render();
 }
 function switchTab(name) {
   $$('.tab', el.tabs).forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $$('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
+  /* v3.2: 자막 고치기 창은 자막 탭으로 돌아왔을 때만 보이게 */
+  if (name !== 'sub' && el.inlineEdit) closeInlineEdit();
   if (name === 'font') {
     const t = selectedText();
     if (t) ensureFont(t.font).then(() => { render(); });
@@ -2849,7 +3004,7 @@ function syncInspector() {
   el.delSub.textContent = isText ? '이 자막 지우기' : (o ? '이 스티커 지우기' : '이 자막 지우기');
   if (!o) el.subHint.innerHTML = '자막을 넣으면 여기서 글씨를 고칠 수 있어요.';
   else if (!isText) el.subHint.innerHTML = '스티커도 여기서 <b>나오는·사라지는 시간</b>을 바꿀 수 있어요.';
-  else el.subHint.innerHTML = '캔버스에서 글씨를 <b>끌어서 위치</b>를 옮길 수 있어요.';
+  else el.subHint.innerHTML = '캔버스에서 글씨를 <b>끌어서 옮기고</b>, 오른쪽 아래 ↘ 로 크기를, ✏️ 로 내용을 바로 고쳐요.';
 
   el.stkSize.disabled = !o; el.stkRot.disabled = !o;
   if (o) {
@@ -3091,9 +3246,8 @@ function addText(opts) {
   ensureFont(o.font).then(() => render());
   render();
   if (opts.focus !== false) {
-    setTimeout(() => {
-      try { el.subText.focus({ preventScroll: true }); el.subText.setSelectionRange(0, el.subText.value.length); } catch (e) { }
-    }, 130);
+    /* v3.2: 자막을 넣으면 캔버스 바로 아래 입력창이 열려 바로 타이핑할 수 있어요 */
+    openInlineEdit(o);
   }
   if (!opts.silent) toast('자막을 넣었어요. 내용을 고쳐 보세요 ✏️');
   return o;
@@ -3132,6 +3286,59 @@ function removeOverlay(o) {
   if (state.sel && state.sel.type === 'overlay' && state.sel.id === o.id) state.sel = null;
   refreshAll(); render();
   toast(o.kind === 'text' ? '자막을 지웠어요' : '스티커를 지웠어요', { undo: true });
+}
+
+/* ── v3.2: 캔버스에서 자막 바로 고치기 ────────────────────
+   자막을 콕 누르거나 ✏️ 손잡이를 누르면 캔버스 바로 아래에 작은 입력창이 열립니다.
+   폰에서 아래 패널까지 스크롤하지 않고 바로 글씨를 고칠 수 있어요. */
+function inlineTarget() {
+  const o = selectedOverlay();
+  return o && o.kind === 'text' ? o : null;
+}
+var inlineOid = 0;
+function openInlineEdit(o) {
+  o = o || inlineTarget();
+  if (!o || o.kind !== 'text') return;
+  if (state.playing) pause();
+  inlineOid = o.id;
+  if (!(state.sel && state.sel.type === 'overlay' && state.sel.id === o.id)) select({ type: 'overlay', id: o.id });
+  if (!el.inlineEdit) return;
+  /* 자막이 지금 재생바 위치에 안 보이면, 보이는 곳으로 살짝 옮겨 줍니다 */
+  if (state.playhead < o.start - .01 || state.playhead > o.end + .01) {
+    state.playhead = clamp(o.start + .05, 0, Math.max(0, total));
+    updateTimeUI();
+  }
+  el.inlineEdit.hidden = false;
+  el.inlineText.value = o.text || '';
+  el.inlineSizeLabel.textContent = Math.round(o.size);
+  el.inlineWho.textContent = '✏️ 자막 고치기';
+  try {
+    el.inlineText.focus({ preventScroll: true });
+    el.inlineText.setSelectionRange(el.inlineText.value.length, el.inlineText.value.length);
+  } catch (e) { }
+  try { el.stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { }
+  render();
+}
+function closeInlineEdit() {
+  if (!el.inlineEdit || el.inlineEdit.hidden) return;
+  el.inlineEdit.hidden = true;
+  try { el.inlineText.blur(); } catch (e) { }
+  render();
+}
+function applyInlineText(v) {
+  const o = inlineTarget();
+  if (!o) return;
+  o.text = v;
+  if (el.subText) el.subText.value = v;
+  render();
+}
+function bumpInlineSize(dir) {
+  const o = inlineTarget();
+  if (!o) return;
+  o.size = clamp(Math.round(o.size * (dir > 0 ? 1.12 : .89)), 18, 400);
+  if (el.inlineSizeLabel) el.inlineSizeLabel.textContent = Math.round(o.size);
+  if (el.sizeRange) { el.sizeRange.value = clamp(Math.round(o.size), 20, 300); el.sizeVal.textContent = Math.round(o.size); }
+  render();
 }
 
 /* ── 클립 편집 ────────────────────────────────────────────── */
@@ -3359,6 +3566,11 @@ function startAudio(from) {
   setBusGain(A.bgmBus, state.audio.bgmVol);
   setBusGain(A.videoBus, state.audio.videoVol);
   setBusGain(A.voiceBus, state.audio.voiceVol);
+  /* v3.2: 재생을 시작할 때 마스터 볼륨을 0에서 살짝 올려 '픽' 소리를 막습니다. */
+  try {
+    const m = A.master && A.master.gain, now = A.ctx.currentTime;
+    if (m) { m.cancelScheduledValues(now); m.setValueAtTime(.0001, now); m.linearRampToValueAtTime(.8, now + .08); }
+  } catch (e) { }
   const f = state.audio.file;
   if (state.audio.preset !== 'none') {
     if (f && f.el) { try { f.el.pause(); } catch (e) { } }
@@ -3370,7 +3582,11 @@ function startAudio(from) {
       try {
         const d = f.dur || f.el.duration || 0;
         f.el.currentTime = d > 0 ? (from % d) : 0;
+        f._fading = 0;
+        const g = elemGain(f.el);
+        if (g) { try { g.cancelScheduledValues(A.ctx.currentTime); g.value = .0001; } catch (e) { } }
         const p = f.el.play(); if (p && p.catch) p.catch(() => { });
+        if (g) fadeElem(f.el, 1, .35);          // 내 음악도 툭 시작하지 않게
       } catch (e) { }
     }
   }
@@ -3428,6 +3644,12 @@ function playLoop() {
     state.playhead = total;
     pause();
     return;
+  }
+  /* v3.2: 영상 끝자락에서 내 음악을 부드럽게 줄입니다. */
+  const af = state.audio.file;
+  if (af && af.el && !af.el.paused && !af._fading && total - t < .5) {
+    af._fading = 1;
+    fadeElem(af.el, 0, .45);
   }
   state.playhead = t;
   render();
@@ -3716,12 +3938,12 @@ let pinch = null;
 function onCanvasDown(e) {
   if (state.exporting) return;
   cvPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  /* v3.1: 두 손가락으로 벌리면 선택한 스티커가 커졌다 작아졌다 */
+  /* v3.1: 두 손가락으로 벌리면 선택한 요소가 커졌다 작아졌다 (v3.2: 자막 글씨 크기도!) */
   if (cvPtrs.size >= 2) {
     const o = selectedOverlay();
-    if (o && o.kind === 'sticker') {
+    if (o) {
       const [a, b] = [...cvPtrs.values()];
-      pinch = { id: o.id, size0: o.size, d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)) };
+      pinch = { id: o.id, size0: o.size, kind: o.kind, d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)) };
       drag = null;
       try { cv.setPointerCapture(e.pointerId); } catch (err) { }
       e.preventDefault();
@@ -3731,8 +3953,9 @@ function onCanvasDown(e) {
   const p = toDesign(e.clientX, e.clientY);
   const hit = hitOverlay(p.x, p.y);
   if (hit) {
-    if (!(state.sel && state.sel.type === 'overlay' && state.sel.id === hit.id)) select({ type: 'overlay', id: hit.id });
-    drag = { id: hit.id, dx: p.x - hit.x * DW, dy: p.y - hit.y * DH };
+    const already = !!(state.sel && state.sel.type === 'overlay' && state.sel.id === hit.id);
+    if (!already) select({ type: 'overlay', id: hit.id });
+    drag = { id: hit.id, dx: p.x - hit.x * DW, dy: p.y - hit.y * DH, x0: e.clientX, y0: e.clientY, moved: false, wasSel: already, t0: performance.now() };
     try { cv.setPointerCapture(e.pointerId); } catch (err) { }
     e.preventDefault();
   } else if (state.sel && state.sel.type === 'overlay') {
@@ -3747,8 +3970,15 @@ function onCanvasMove(e) {
     const pts = [...cvPtrs.values()];
     if (pts.length >= 2) {
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      o.size = clamp(pinch.size0 * d / pinch.d0, 60, 1400);
-      if (el.stkSize) { el.stkSize.value = clamp(Math.round(o.size), 60, 900); el.stkSizeVal.textContent = Math.round(o.size); }
+      /* v3.2: 자막은 글씨 크기(18~400), 스티커는 크기(60~1400) */
+      const isText = o.kind === 'text';
+      o.size = clamp(pinch.size0 * d / pinch.d0, isText ? 18 : 60, isText ? 400 : 1400);
+      if (isText) {
+        if (el.sizeRange) { el.sizeRange.value = clamp(Math.round(o.size), 20, 300); el.sizeVal.textContent = Math.round(o.size); }
+        if (el.inlineEdit && !el.inlineEdit.hidden) el.inlineSizeLabel.textContent = Math.round(o.size);
+      } else if (el.stkSize) {
+        el.stkSize.value = clamp(Math.round(o.size), 60, 900); el.stkSizeVal.textContent = Math.round(o.size);
+      }
       render();
     }
     e.preventDefault();
@@ -3757,6 +3987,7 @@ function onCanvasMove(e) {
   if (!drag) return;
   const o = state.overlays.find(x => x.id === drag.id);
   if (!o) { drag = null; return; }
+  if (Math.abs(e.clientX - drag.x0) > 3 || Math.abs(e.clientY - drag.y0) > 3) drag.moved = true;
   const p = toDesign(e.clientX, e.clientY);
   let nx = (p.x - drag.dx) / DW, ny = (p.y - drag.dy) / DH;
   state.snap = { v: false, h: false };
@@ -3772,7 +4003,17 @@ function onCanvasMove(e) {
 function onCanvasUp(e) {
   if (e && e.pointerId != null) cvPtrs.delete(e.pointerId);
   if (pinch && cvPtrs.size < 2) { pinch = null; render(); }
-  if (drag) { drag = null; state.snap = null; render(); }
+  if (drag) {
+    const d = drag;
+    drag = null;
+    state.snap = null;
+    /* v3.2: 끌지 않고 콕 눌렀을 때 — 이미 선택된 자막이면 바로 글씨 고치기 */
+    if (!d.moved && performance.now() - d.t0 < 700) {
+      const o = state.overlays.find(x => x.id === d.id);
+      if (o && o.kind === 'text' && d.wasSel) { openInlineEdit(o); return; }
+    }
+    render();
+  }
 }
 
 /* ── v3.1: 오른쪽 아래 ⇲ 손잡이로 크기 조절 ───────────────── */
@@ -3785,7 +4026,7 @@ function onSzDown(e) {
   if (!r.width) return;
   const cx = o.x * DW, cy = o.y * DH;
   const px = (e.clientX - r.left) / r.width * DW, py = (e.clientY - r.top) / r.height * DH;
-  szDrag = { id: o.id, size0: o.size, cx, cy, d0: Math.max(12, Math.hypot(px - cx, py - cy)) };
+  szDrag = { id: o.id, size0: o.size, kind: o.kind, cx, cy, d0: Math.max(12, Math.hypot(px - cx, py - cy)) };
   try { el.szHandle.setPointerCapture(e.pointerId); } catch (err) { }
 }
 function onSzMove(e) {
@@ -3796,8 +4037,12 @@ function onSzMove(e) {
   if (!r.width) return;
   const px = (e.clientX - r.left) / r.width * DW, py = (e.clientY - r.top) / r.height * DH;
   const d = Math.hypot(px - szDrag.cx, py - szDrag.cy);
-  o.size = clamp(szDrag.size0 * d / szDrag.d0, 60, 1400);
-  if (el.stkSize) {
+  const isText = o.kind === 'text';
+  o.size = clamp(szDrag.size0 * d / szDrag.d0, isText ? 18 : 60, isText ? 400 : 1400);
+  if (isText) {
+    if (el.sizeRange) { el.sizeRange.value = clamp(Math.round(o.size), 20, 300); el.sizeVal.textContent = Math.round(o.size); }
+    if (el.inlineEdit && !el.inlineEdit.hidden) el.inlineSizeLabel.textContent = Math.round(o.size);
+  } else if (el.stkSize) {
     el.stkSize.value = clamp(Math.round(o.size), 60, 900);
     if (el.stkSizeVal) el.stkSizeVal.textContent = Math.round(o.size);
   }
@@ -4160,18 +4405,26 @@ function bindEvents() {
     const a = new Audio(url);
     a.preload = 'auto';
     a.loop = true;
+    a.playsInline = true;
     a.setAttribute('playsinline', '');
+    const mmss = d => {
+      if (!isFinite(d) || !d) return '';
+      const m = Math.floor(d / 60), s = Math.round(d % 60);
+      return ' · ' + m + ':' + String(s).padStart(2, '0');
+    };
     const done = () => {
+      if (state.audio.file && state.audio.file.el === a) return;
       state.audio.file = { el: a, url, name: f.name, dur: isFinite(a.duration) ? a.duration : 0 };
       state.audio.preset = 'none';
       stopPreview(); Music.stop(); previewId = null;
       buildBgm(); markBgm(); refreshAll();
       A.init(); if (A.ctx) routeEl(a, A.bgmBus);
-      toast('음악 파일을 넣었어요. ▶로 미리 들어 보세요 🎵');
+      const d = state.audio.file.dur;
+      toast('내 음악을 넣었어요 🎵' + (d ? ' (' + Math.floor(d / 60) + ':' + String(Math.round(d % 60)).padStart(2, '0') + ')' : '') + ' ▶ 로 들어 보세요');
     };
     a.onloadedmetadata = done;
-    a.onerror = () => toast('이 음악 파일은 재생할 수 없어요');
-    setTimeout(() => { if (!state.audio.file || state.audio.file.el !== a) { if (a.readyState >= 1) done(); } }, 3000);
+    a.onerror = () => toast('이 음악 파일은 재생할 수 없어요. mp3·m4a·wav로 넣어 주세요.');
+    setTimeout(() => { if (a.readyState >= 1) done(); }, 3000);
   });
   el.bgmFileRemove.addEventListener('click', () => {
     if (state.audio.file && state.audio.file.el) { try { state.audio.file.el.pause(); } catch (e) { } }
@@ -4256,6 +4509,25 @@ function bindEvents() {
     const o = selectedOverlay();
     if (o) removeOverlay(o);
   });
+  /* v3.2: 자막 ✏️ 손잡이 → 캔버스 바로 아래 입력창 */
+  if (el.editHandle) {
+    el.editHandle.addEventListener('click', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      openInlineEdit();
+    });
+  }
+  if (el.inlineText) {
+    el.inlineText.addEventListener('input', () => applyInlineText(el.inlineText.value));
+    el.inlineText.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); closeInlineEdit(); }
+      if (e.key === 'Escape') { e.preventDefault(); closeInlineEdit(); }
+    });
+    el.inlineDone.addEventListener('click', () => { applyInlineText(el.inlineText.value); closeInlineEdit(); toast('자막을 고쳤어요 ✏️'); });
+    el.inlineClose.addEventListener('click', closeInlineEdit);
+    el.inlineSmaller.addEventListener('click', () => bumpInlineSize(-1));
+    el.inlineBigger.addEventListener('click', () => bumpInlineSize(1));
+  }
 
   el.sheetClose.addEventListener('click', closeSheet);
   el.sheetMask.addEventListener('click', e => { if (e.target === el.sheetMask) closeSheet(); });
