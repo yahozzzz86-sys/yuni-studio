@@ -187,7 +187,20 @@ body.move-on .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 /* v3.0: 클립이 서로 딱 붙어 이어지도록 테두리·둥근 모서리를 없앴어요 (빈틈 0px).
    구분선은 클립 '안쪽'에 1px 반투명 선으로만 그려서 실제 빈칸이 생기지 않습니다. */
 .clip-block{position:absolute;top:26px;height:44px;border-radius:0;overflow:hidden;background:#F3E7DA;border:0;
-  box-shadow:inset -1px 0 0 rgba(74,58,50,.22)}
+  box-shadow:inset -1px 0 0 rgba(74,58,50,.22);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.clip-block.lifted{opacity:.22}
+.clip-ghost{position:absolute;top:26px;height:44px;border-radius:9px;overflow:hidden;z-index:24;pointer-events:none;
+  background-size:cover;background-position:center;border:2px solid #FFFDFB;
+  box-shadow:0 10px 24px rgba(74,58,50,.34);opacity:.96}
+.clip-ghost .cg-idx{position:absolute;left:4px;top:3px;font-size:9px;font-weight:800;color:#fff;background:rgba(70,45,35,.62);border-radius:5px;padding:1px 4px;line-height:1.3}
+.tl-insert{position:absolute;top:20px;height:56px;width:3px;border-radius:2px;background:var(--rose-deep);z-index:25;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(255,253,248,.9),0 0 10px rgba(200,122,101,.7)}
+.tl-insert::before,.tl-insert::after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:5px solid transparent}
+.tl-insert::before{top:-7px;border-bottom-color:var(--rose-deep)}
+.tl-insert::after{bottom:-7px;border-top-color:var(--rose-deep)}
+.tl-group{position:absolute;left:3px;font-size:8.5px;font-weight:800;color:#A9907F;letter-spacing:-.1px;pointer-events:none;
+  white-space:nowrap;line-height:12px}
+.tl-group span{color:#C4B4A6;font-weight:600;margin-left:2px}
 .clip-block.first{border-top-left-radius:7px;border-bottom-left-radius:7px}
 .clip-block.last{border-top-right-radius:7px;border-bottom-right-radius:7px}
 .clip-block .cb-thumb{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.95}
@@ -373,6 +386,12 @@ input[type=range]:disabled{opacity:.4}
   color:var(--rose);font-size:12px;line-height:1;display:grid;place-items:center;padding:0;
   box-shadow:0 3px 10px rgba(140,90,75,.28);transform:translate(-50%,-50%)}
 .del-handle:active{transform:translate(-50%,-50%) scale(.92)}
+/* v3.1: 선택한 스티커 오른쪽 아래 크기 조절 손잡이 */
+.sz-handle{position:absolute;z-index:4;width:30px;height:30px;border-radius:50%;background:var(--rose-deep);border:2px solid #FFFDFB;
+  color:#FFF7F2;font-size:13px;line-height:1;display:grid;place-items:center;padding:0;
+  box-shadow:0 3px 12px rgba(140,90,75,.4);transform:translate(-50%,-50%);touch-action:none;-webkit-user-select:none;user-select:none}
+.sz-handle:active{transform:translate(-50%,-50%) scale(.94)}
+.sz-handle::before{content:'';position:absolute;inset:-9px;border-radius:50%}
 .cb-title b{font-weight:800}
 input[type=range]{touch-action:pan-y}
 </style>
@@ -391,7 +410,7 @@ input[type=range]{touch-action:pan-y}
           <circle cx="8.6" cy="7.6" r="1.2" fill="#C87A65"/>
         </svg>
       </span>
-      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v3.0</span></h1>
+      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v3.1</span></h1>
     </div>
     <label class="btn-add">＋ 사진·영상 넣기
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
@@ -404,6 +423,7 @@ input[type=range]{touch-action:pan-y}
       <div class="stage" id="stage">
         <canvas id="cv"></canvas>
         <button class="del-handle" id="delHandle" hidden aria-label="선택한 요소 삭제">✕</button>
+        <button class="sz-handle" id="szHandle" hidden aria-label="선택한 요소 크기 조절">⇲</button>
         <div class="stage-hint" id="stageHint">
           <div class="sh-emoji">🎬</div>
           <p class="sh-1">① 위의 <b>＋ 사진·영상 넣기</b><br>버튼을 눌러 주세요</p>
@@ -437,7 +457,7 @@ input[type=range]{touch-action:pan-y}
     <!-- 타임라인 -->
     <section class="tl-card">
       <div class="tl-head">
-        <span class="tl-title">타임라인 · 사진을 눌러 순서 바꾸기</span>
+        <span class="tl-title">타임라인 · 컷을 길게 눌러 끌면 순서가 바뀌어요</span>
         <button class="tl-add" id="tlAdd">✏️ 자막 넣기</button>
       </div>
       <div class="tl-scroll" id="tlScroll">
@@ -466,6 +486,10 @@ input[type=range]{touch-action:pan-y}
           <input type="range" id="startRange" min="0" max="10" step="0.1" value="0">
           <div class="row" style="margin:6px 0 2px"><span class="sec-title" style="margin:0">사라지는 시간</span><span class="val" id="endVal">3.0s</span></div>
           <input type="range" id="endRange" min="0" max="10" step="0.1" value="3">
+          <div class="chip-row" style="margin-top:7px">
+            <button class="chip" id="ovToClip">📍 지금 컷에만</button>
+            <button class="chip" id="ovToAll">🎬 전체 영상에</button>
+          </div>
         </div>
         <div class="sec">
           <div class="sec-title">특수문자·이모티콘 <span class="mini">누르면 자막에 쏙 들어가요</span></div>
@@ -489,6 +513,14 @@ input[type=range]{touch-action:pan-y}
           <input type="range" id="stkRot" min="-180" max="180" step="1" value="0">
         </div>
         <div class="sec">
+          <div class="sec-title">나오는 구간 <span class="mini" id="stkRangeVal">—</span></div>
+          <div class="chip-row">
+            <button class="chip" id="stkToClip">📍 이 컷에만</button>
+            <button class="chip" id="stkToAll">🎬 전체 영상에</button>
+          </div>
+          <p class="hint">스티커는 <b>붙인 컷 구간에만</b> 나와요. 타임라인의 보라색 막대를 누르면 구간을 다시 잡을 수 있어요.</p>
+        </div>
+        <div class="sec">
           <div class="sec-title">내 사진으로 스티커 만들기 <span class="mini">PNG · JPG</span></div>
           <label class="btn soft wide">🖼️ 내 이미지 올리기
             <input type="file" id="stickerFile" accept="image/png,image/jpeg" hidden>
@@ -499,7 +531,7 @@ input[type=range]{touch-action:pan-y}
           <div class="sec-title">기본 스티커 <span class="mini">누르면 캔버스에 붙어요</span></div>
           <div class="stk-grid" id="stkGrid"></div>
         </div>
-        <p class="hint" id="stkHint">붙인 스티커는 손가락으로 끌어서 옮기고, 위 슬라이더로 크기·회전을 바꿔요.</p>
+        <p class="hint" id="stkHint">붙인 스티커를 손가락으로 끌어 옮기고, 오른쪽 아래 <b>⇲ 손잡이</b>로 크기를 키우고 줄여요. 두 손가락으로 벌려도 커져요.</p>
       </div>
 
       <!-- 글씨체 -->
@@ -1694,6 +1726,12 @@ function overlaySize(o) {
   const m = textMetrics(o);
   return { w: m.w, h: m.h };
 }
+/* v3.1: 자막·스티커는 각자 start~end 구간에서만 보입니다 (프리뷰와 내보내기가 같은 기준). */
+function overlayVisibleAt(o, t) {
+  if (!o) return false;
+  const tt = t == null ? state.playhead : t;
+  return tt >= o.start - .0001 && tt <= o.end + .0001;
+}
 
 function drawGradeTint(grade, x, y, w, h) {
   const g = GRADES[grade] || GRADES.original;
@@ -2067,6 +2105,7 @@ function drawEmptyBackdrop() {
 function drawSelection() {
   const o = selectedOverlay();
   if (!o) return;
+  if (!overlayVisibleAt(o, state.playhead)) return;      // v3.1: 지금 구간에 안 나오는 요소는 테두리도 숨김
   const s = overlaySize(o);
   const w = s.w + 26, h = s.h + 26;
   cx.save();
@@ -2149,22 +2188,27 @@ function selectedText() {
   return o && o.kind === 'text' ? o : null;
 }
 function hitOverlay(x, y) {
+  /* v3.1: 지금 화면에 실제로 그려지는 요소만 집습니다 (다른 컷 구간에 숨은 스티커를 잡지 않도록).
+     맨 위에 그려진 것부터 훑기 때문에 자막과 스티커가 겹쳐도 눈에 보이는 쪽이 먼저 잡혀요. */
   for (let i = state.overlays.length - 1; i >= 0; i--) {
     const o = state.overlays[i];
+    if (!overlayVisibleAt(o, state.playhead)) continue;
     const dx = x - o.x * DW, dy = y - o.y * DH;
     const a = -(o.rot || 0) * Math.PI / 180;
     const lx = dx * Math.cos(a) - dy * Math.sin(a);
     const ly = dx * Math.sin(a) + dy * Math.cos(a);
     const s = overlaySize(o);
-    if (Math.abs(lx) <= s.w / 2 + 22 && Math.abs(ly) <= s.h / 2 + 22) return o;
+    const pad = o.kind === 'sticker' ? 14 : 22;
+    if (Math.abs(lx) <= s.w / 2 + pad && Math.abs(ly) <= s.h / 2 + pad) return o;
   }
   return null;
 }
-function handleWorldPos(o) {
+function handleWorldPos(o, corner) {
   const s = overlaySize(o);
   const w = s.w + 26, h = s.h + 26;
   const a = (o.rot || 0) * Math.PI / 180;
-  const lx = -w / 2, ly = -h / 2;
+  const lx = corner === 'br' ? w / 2 : -w / 2;
+  const ly = corner === 'br' ? h / 2 : -h / 2;
   return { x: o.x * DW + lx * Math.cos(a) - ly * Math.sin(a), y: o.y * DH + lx * Math.sin(a) + ly * Math.cos(a) };
 }
 function toDesign(clientX, clientY) {
@@ -2495,6 +2539,15 @@ function shortLabel(o) {
   if (o.kind === 'text') return (o.text || '').replace(/\s+/g, ' ').slice(0, 14) || '자막';
   return o.name || '스티커';
 }
+/* v3.1: 자막·스티커 막대를 같은 규칙으로 그립니다 (자막 트랙 / 스티커 트랙) */
+function ovBarHtml(o, top) {
+  const p = pps();
+  const x0 = Math.round(PAD + o.start * p);
+  const x1 = Math.round(PAD + o.end * p);
+  const w = Math.max(24, x1 - x0);
+  const selCls = state.sel && state.sel.type === 'overlay' && state.sel.id === o.id ? ' sel' : '';
+  return `<div class="ov-bar${o.kind === 'sticker' ? ' sticker' : ''}${selCls}" data-type="overlay" data-id="${o.id}" style="left:${x0}px;top:${top}px;width:${w}px">${o.kind === 'text' ? '✏️ ' : '🌟 '}${esc(shortLabel(o))}</div>`;
+}
 let _tlRAF = false;
 function scheduleTimeline() {
   if (_tlRAF) return;
@@ -2506,10 +2559,18 @@ function refreshTimeline() {
   PPS_CACHE = 0; TL_VIEW_W = 0;
   const p = pps();
   const avail = el.tlScroll.clientWidth || 340;
-  const lanes = layoutLanes(state.overlays);
-  const laneN = Math.max(1, lanes.length);
-  const topOv = 80;
-  const height = topOv + laneN * 19 + 22;
+  /* v3.1: 자막 트랙과 스티커 트랙을 나눠서 보여 줍니다 (겹쳐도 누가 누구인지 바로 보이게) */
+  const tOv = state.overlays.filter(o => o.kind === 'text');
+  const sOv = state.overlays.filter(o => o.kind === 'sticker');
+  const tLanes = layoutLanes(tOv);
+  const sLanes = layoutLanes(sOv);
+  const topOv = 80, headH = 14, laneH = 19;
+  const tHead = topOv;
+  const tTop = tHead + headH;
+  const sHead = tTop + Math.max(1, tLanes.length) * laneH + 3;
+  const sTop = sHead + headH;
+  const sfxTop = sTop + Math.max(1, sLanes.length) * laneH + 3;
+  const height = sfxTop + 22;
   el.tlInner.style.width = Math.max(avail, Math.ceil(total * p + PAD * 2) + 1) + 'px';
   el.tlInner.style.height = height + 'px';
 
@@ -2537,15 +2598,18 @@ function refreshTimeline() {
     </div>`;
   });
 
-  lanes.forEach((lane, li) => lane.forEach(o => {
-    const w = Math.max(24, (o.end - o.start) * p);
-    const selCls = state.sel && state.sel.type === 'overlay' && state.sel.id === o.id ? ' sel' : '';
-    html += `<div class="ov-bar${o.kind === 'sticker' ? ' sticker' : ''}${selCls}" data-type="overlay" data-id="${o.id}" style="left:${PAD + o.start * p}px;top:${topOv + li * 19}px;width:${w}px">${o.kind === 'text' ? '✏️ ' : '🌟 '}${esc(shortLabel(o))}</div>`;
+  html += `<div class="tl-group" style="top:${tHead + 1}px">✏️ 자막${tOv.length ? '' : '<span>없음</span>'}</div>`;
+  html += `<div class="tl-group" style="top:${sHead + 1}px">🌟 스티커${sOv.length ? '' : '<span>타임라인 막대를 눌러 구간을 바꿔요</span>'}</div>`;
+  tLanes.forEach((lane, li) => lane.forEach(o => {
+    html += ovBarHtml(o, tTop + li * laneH);
+  }));
+  sLanes.forEach((lane, li) => lane.forEach(o => {
+    html += ovBarHtml(o, sTop + li * laneH);
   }));
 
   state.sfx.forEach(s => {
     const def = SFX.find(x => x.id === s.kind) || SFX[0];
-    html += `<div class="sfx-mark" data-type="sfx" data-id="${s.id}" style="left:${PAD + s.at * p}px;top:${topOv + laneN * 19 + 2}px">${def.emoji}</div>`;
+    html += `<div class="sfx-mark" data-type="sfx" data-id="${s.id}" style="left:${PAD + s.at * p}px;top:${sfxTop}px">${def.emoji}</div>`;
   });
 
   if (!state.clips.length) html += '<div class="tl-empty">위에서 사진·영상을 넣으면 여기에 컷이 생겨요</div>';
@@ -2572,23 +2636,37 @@ function updatePlayheadPos() {
 function updateHandleUI() {
   if (!el.delHandle) return;
   const o = selectedOverlay();
-  if (!o || state.exporting || state.playing) { el.delHandle.hidden = true; return; }
-  const h = handleWorldPos(o);
+  const hide = () => {
+    el.delHandle.hidden = true;
+    if (el.szHandle) el.szHandle.hidden = true;
+  };
+  if (!o || state.exporting || state.playing || !overlayVisibleAt(o, state.playhead)) { hide(); return; }
+  const tl = handleWorldPos(o, 'tl');
+  const br = handleWorldPos(o, 'br');
   const r = cv.getBoundingClientRect();
   const sr = el.stage.getBoundingClientRect();
-  if (!r.width || !sr.width) { el.delHandle.hidden = true; return; }
-  const px = (h.x / DW) * r.width + (r.left - sr.left);
-  const py = (h.y / DH) * r.height + (r.top - sr.top);
+  if (!r.width || !sr.width) { hide(); return; }
+  const toStage = h => ({
+    x: clamp((h.x / DW) * r.width + (r.left - sr.left), 13, sr.width - 13),
+    y: clamp((h.y / DH) * r.height + (r.top - sr.top), 13, sr.height - 13)
+  });
+  const a = toStage(tl), b = toStage(br);
   el.delHandle.hidden = false;
-  el.delHandle.style.left = clamp(px, 13, sr.width - 13) + 'px';
-  el.delHandle.style.top = clamp(py, 13, sr.height - 13) + 'px';
+  el.delHandle.style.left = a.x + 'px';
+  el.delHandle.style.top = a.y + 'px';
+  if (el.szHandle) {
+    el.szHandle.hidden = false;
+    el.szHandle.style.left = b.x + 'px';
+    el.szHandle.style.top = b.y + 'px';
+  }
 }
 /* ── DOM ──────────────────────────────────────────────────── */
 const el = {};
 const IDS = ['fileInput', 'stage', 'stageHint', 'delHandle', 'cv', 'playBtn', 'curTime', 'totTime', 'saveBtn', 'fmtBadge',
   'clipTitle', 'clipSub', 'clipActions', 'tlAdd', 'tlScroll', 'tlInner', 'tabs',
   'subText', 'startRange', 'endRange', 'startVal', 'endVal', 'addSub', 'delSub', 'subHint', 'subCount',
-  'stkSize', 'stkRot', 'stkSizeVal', 'stkRotVal', 'stkGrid', 'stickerFile', 'stkHint',
+  'stkSize', 'stkRot', 'stkSizeVal', 'stkRotVal', 'stkGrid', 'stickerFile', 'stkHint', 'szHandle',
+  'ovToClip', 'ovToAll', 'stkToClip', 'stkToAll', 'stkRangeVal',
   'fontGrid', 'fontNow', 'fontHint', 'presetRow', 'sizeRange', 'sizeVal', 'colorRow', 'colorPick',
   'bgRow', 'bgColorRow', 'outlineToggle', 'shadowToggle', 'styleHint',
   'motionRow', 'emojiRow', 'outlineColor', 'outlineW', 'outlineWVal', 'shadowColor', 'shadowStr', 'shadowStrVal',
@@ -2777,7 +2855,10 @@ function syncInspector() {
     el.stkSizeVal.textContent = Math.round(o.size);
     el.stkRotVal.textContent = Math.round(o.rot || 0) + '°';
   }
-  el.stkHint.textContent = o ? '지금 선택한 요소의 크기와 회전을 바꾸고 있어요.' : '붙인 스티커는 손가락으로 끌어서 옮기고, 위 슬라이더로 크기·회전을 바꿔요.';
+  el.stkHint.textContent = o ? (o.kind === 'sticker' ? '손가락으로 끌어 옮기고, 오른쪽 아래 ⇲ 손잡이로 크기를 조절해요.' : '지금 선택한 요소의 크기와 회전을 바꾸고 있어요.')
+    : '붙인 스티커는 손가락으로 끌어서 옮기고, 오른쪽 아래 ⇲ 손잡이로 크기를 바꿔요.';
+  if (el.stkRangeVal) el.stkRangeVal.textContent = o ? overlayRangeLabel(o) : '—';
+  [el.ovToClip, el.ovToAll, el.stkToClip, el.stkToAll].forEach(b => { if (b) b.disabled = !o; });
 
   el.sizeRange.disabled = !isText;
   if (isText) { el.sizeRange.value = o.size; el.sizeVal.textContent = Math.round(o.size); }
@@ -2937,6 +3018,43 @@ function renderVoiceList() {
   el.voiceVolWrap.hidden = !state.voices.length;
 }
 
+/* ── v3.1: 스티커·자막이 나올 구간 ─────────────────────────
+   스티커는 이제 프로젝트 전체가 아니라 '지금 고른 컷'에만 붙습니다.
+   (컷을 고르지 않았으면 재생바가 있는 컷을 씁니다) */
+function currentClipForOverlay() {
+  const sc = selectedClip();
+  if (sc) return sc;
+  if (!state.clips.length) return null;
+  const i = clipIndexAt(clamp(state.playhead, 0, Math.max(0, total - .001)));
+  return i >= 0 ? state.clips[i] : null;
+}
+function newOverlayRange() {
+  const c = currentClipForOverlay();
+  if (c) return { start: c._start, end: c._start + c.dur };
+  return { start: 0, end: Math.max(3, total || 3) };
+}
+function overlayRangeLabel(o) {
+  if (!o) return '—';
+  const i = state.clips.findIndex(c => o.start >= c._start - .06 && o.end <= c._start + c.dur + .06);
+  let where = '일부 구간';
+  if (i >= 0) where = (i + 1) + '번 컷';
+  else if (o.start <= .06 && o.end >= total - .06) where = '전체 영상';
+  return where + ' · ' + fmt(o.start) + '~' + fmt(o.end);
+}
+function setOverlayRange(o, mode) {
+  if (!o) { toast('먼저 조절할 스티커나 자막을 눌러 주세요'); return false; }
+  if (mode === 'clip') {
+    const c = currentClipForOverlay();
+    if (c) { o.start = c._start; o.end = c._start + c.dur; }
+    else { o.start = 0; o.end = Math.max(o.end || 0, 3); }
+  } else {
+    o.start = 0;
+    o.end = Math.max(total || 0, o.end || 0, 1);
+  }
+  state.playhead = clamp(state.playhead, o.start, Math.max(o.start, o.end - .001));
+  return true;
+}
+
 /* ── 자막 · 스티커 추가 ───────────────────────────────────── */
 function addText(opts) {
   opts = opts || {};
@@ -2981,19 +3099,22 @@ function addText(opts) {
 function addSticker(key) {
   const s = STICKERS.find(x => x.key === key);
   if (!s) return;
+  const c = currentClipForOverlay();
+  const r = newOverlayRange();
   const o = {
     id: uid(), kind: 'sticker', img: s.img, size: 300, x: .5, y: .42, rot: 0,
-    start: 0, end: total || 6, name: s.label
+    start: r.start, end: r.end, name: s.label
   };
   state.overlays.push(o);
   select({ type: 'overlay', id: o.id });
   switchTab('sticker');
   refreshAll(); render();
   try {
-    const r = el.stage.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > window.innerHeight - 20) el.stage.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const r2 = el.stage.getBoundingClientRect();
+    if (r2.top < 0 || r2.bottom > window.innerHeight - 20) el.stage.scrollIntoView({ block: 'center', behavior: 'smooth' });
   } catch (e) { }
-  toast(s.label + ' 스티커를 붙였어요 ✨');
+  const where = c ? (state.clips.indexOf(c) + 1) + '번 컷' : '영상';
+  toast(s.label + ' 스티커를 ' + where + '에만 붙였어요 ✨');
 }
 function addSfx(kind) {
   const at = clamp(state.playhead, 0, Math.max(0, total - .05));
@@ -3586,10 +3707,25 @@ function showResult(blob, mime) {
   }
 }
 
-/* ── 캔버스 드래그 ────────────────────────────────────────── */
+/* ── 캔버스 드래그 (움직이기 · 두 손가락 크기) ─────────────── */
 let drag = null;
+const cvPtrs = new Map();
+let pinch = null;
 function onCanvasDown(e) {
   if (state.exporting) return;
+  cvPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  /* v3.1: 두 손가락으로 벌리면 선택한 스티커가 커졌다 작아졌다 */
+  if (cvPtrs.size >= 2) {
+    const o = selectedOverlay();
+    if (o && o.kind === 'sticker') {
+      const [a, b] = [...cvPtrs.values()];
+      pinch = { id: o.id, size0: o.size, d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)) };
+      drag = null;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+      e.preventDefault();
+      return;
+    }
+  }
   const p = toDesign(e.clientX, e.clientY);
   const hit = hitOverlay(p.x, p.y);
   if (hit) {
@@ -3602,6 +3738,20 @@ function onCanvasDown(e) {
   }
 }
 function onCanvasMove(e) {
+  if (cvPtrs.has(e.pointerId)) cvPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch) {
+    const o = state.overlays.find(x => x.id === pinch.id);
+    if (!o) { pinch = null; return; }
+    const pts = [...cvPtrs.values()];
+    if (pts.length >= 2) {
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      o.size = clamp(pinch.size0 * d / pinch.d0, 60, 1400);
+      if (el.stkSize) { el.stkSize.value = clamp(Math.round(o.size), 60, 900); el.stkSizeVal.textContent = Math.round(o.size); }
+      render();
+    }
+    e.preventDefault();
+    return;
+  }
   if (!drag) return;
   const o = state.overlays.find(x => x.id === drag.id);
   if (!o) { drag = null; return; }
@@ -3617,25 +3767,64 @@ function onCanvasMove(e) {
   }
   e.preventDefault();
 }
-function onCanvasUp() {
+function onCanvasUp(e) {
+  if (e && e.pointerId != null) cvPtrs.delete(e.pointerId);
+  if (pinch && cvPtrs.size < 2) { pinch = null; render(); }
   if (drag) { drag = null; state.snap = null; render(); }
 }
 
+/* ── v3.1: 오른쪽 아래 ⇲ 손잡이로 크기 조절 ───────────────── */
+let szDrag = null;
+function onSzDown(e) {
+  const o = selectedOverlay();
+  if (!o) return;
+  e.preventDefault(); e.stopPropagation();
+  const r = cv.getBoundingClientRect();
+  if (!r.width) return;
+  const cx = o.x * DW, cy = o.y * DH;
+  const px = (e.clientX - r.left) / r.width * DW, py = (e.clientY - r.top) / r.height * DH;
+  szDrag = { id: o.id, size0: o.size, cx, cy, d0: Math.max(12, Math.hypot(px - cx, py - cy)) };
+  try { el.szHandle.setPointerCapture(e.pointerId); } catch (err) { }
+}
+function onSzMove(e) {
+  if (!szDrag) return;
+  const o = state.overlays.find(x => x.id === szDrag.id);
+  if (!o) { szDrag = null; return; }
+  const r = cv.getBoundingClientRect();
+  if (!r.width) return;
+  const px = (e.clientX - r.left) / r.width * DW, py = (e.clientY - r.top) / r.height * DH;
+  const d = Math.hypot(px - szDrag.cx, py - szDrag.cy);
+  o.size = clamp(szDrag.size0 * d / szDrag.d0, 60, 1400);
+  if (el.stkSize) {
+    el.stkSize.value = clamp(Math.round(o.size), 60, 900);
+    if (el.stkSizeVal) el.stkSizeVal.textContent = Math.round(o.size);
+  }
+  render();
+  e.preventDefault();
+}
+function onSzUp() { if (szDrag) { szDrag = null; render(); } }
+
 /* ── 타임라인 조작 ────────────────────────────────────────── */
 let tlDrag = false;
-function doScrub(e) {
+function seekByX(clientX) {
   const r = el.tlInner.getBoundingClientRect();
   const p = pps();
-  seek(clamp((e.clientX - r.left - PAD) / p, 0, total));
+  seek(clamp((clientX - r.left - PAD) / p, 0, total));
 }
-function onTimelineDown(e) {
-  const block = e.target.closest('[data-type]');
+function doScrub(e) { seekByX(e.clientX); }
+/* v3.1: 마우스·펜(pointer)과 아이폰 손가락(touch)이 똑같이 동작하도록 한 곳에 모았습니다. */
+function tlDownAt(x, y, target, pointerId, isTouch) {
+  const block = target && target.closest ? target.closest('[data-type]') : null;
   if (block) {
     const type = block.dataset.type;
     const id = +block.dataset.id;
     if (type === 'clip') {
       const c = state.clips.find(x => x.id === id);
-      if (c) { select({ type: 'clip', id }); seek(c._start + .001); }
+      if (c) {
+        /* v3.1: 컷은 길게 눌러(180ms) 끌면 순서가 바뀝니다. 짧게 누르면 예전처럼 선택만. */
+        if (state.clips.length > 1 && !state.playing && !state.exporting) startClipDrag(x, y, c, block, pointerId);
+        else { select({ type: 'clip', id }); seek(c._start + .001); }
+      }
     } else if (type === 'overlay') {
       const o = state.overlays.find(x => x.id === id);
       if (o) { select({ type: 'overlay', id: o.id }); seek(o.start + .001); }
@@ -3643,15 +3832,143 @@ function onTimelineDown(e) {
       const s = state.sfx.find(x => x.id === id);
       if (s) seek(s.at);
     }
-    e.preventDefault();
-    return;
+    return true;
   }
-  tlDrag = true;
-  doScrub(e);
-  try { el.tlInner.setPointerCapture(e.pointerId); } catch (err) { }
+  seekByX(x);
+  /* 손가락은 빈 곳을 끌어도 타임라인 스크롤이 살아 있게, 눈금(자) 위에서만 플레이헤드를 문질러 옮깁니다. */
+  if (isTouch) tlDrag = !!(target && target.closest && target.closest('.tl-ruler'));
+  else tlDrag = true;
+  return false;
+}
+function onTimelineDown(e) {
+  if (e.pointerType === 'touch') return;      // 손가락은 아래 touch 이벤트가 이어받습니다
+  const onBlock = tlDownAt(e.clientX, e.clientY, e.target, e.pointerId);
+  if (!onBlock) { try { el.tlInner.setPointerCapture(e.pointerId); } catch (err) { } }
   e.preventDefault();
 }
-function onTimelineMove(e) { if (tlDrag) { doScrub(e); e.preventDefault(); } }
+function onTimelineMove(e) {
+  if (e.pointerType === 'touch') return;
+  if (clipDrag) {
+    if (!clipDrag.armed) {
+      if (Math.hypot(e.clientX - clipDrag.x0, e.clientY - clipDrag.y0) > 8) clearClipDrag();
+      return;
+    }
+    e.preventDefault();
+    moveClipDrag(e.clientX);
+    return;
+  }
+  if (tlDrag) { doScrub(e); e.preventDefault(); }
+}
+
+/* ── v3.1: 타임라인 컷 드래그 앤 드롭 ─────────────────────── */
+let clipDrag = null;
+function clearClipDrag() {
+  if (!clipDrag) return;
+  clearTimeout(clipDrag.timer);
+  if (clipDrag.node) clipDrag.node.classList.remove('lifted');
+  if (clipDrag.ghost && clipDrag.ghost.parentNode) clipDrag.ghost.parentNode.removeChild(clipDrag.ghost);
+  if (clipDrag.insert && clipDrag.insert.parentNode) clipDrag.insert.parentNode.removeChild(clipDrag.insert);
+  clipDrag = null;
+}
+function insertXForIndex(idx) {
+  const p = pps();
+  let t = 0;
+  for (let i = 0; i < idx && i < state.clips.length; i++) t += state.clips[i].dur;
+  return PAD + t * p;
+}
+function dropIndexAtX(clientX) {
+  const r = el.tlInner.getBoundingClientRect();
+  const t = clamp((clientX - r.left - PAD) / pps(), 0, Math.max(0, total));
+  for (let i = 0; i < state.clips.length; i++) {
+    const c = state.clips[i];
+    if (t < c._start + c.dur / 2) return i;
+  }
+  return state.clips.length;
+}
+function moveClipDrag(clientX) {
+  const d = clipDrag;
+  if (!d || !d.armed) return;
+  /* v3.1: 손가락이 타임라인 끝에 닿으면 저절로 스크롤해서 먼 곳까지 옮길 수 있게 */
+  const sc = el.tlScroll;
+  if (sc) {
+    const sr = sc.getBoundingClientRect();
+    if (clientX < sr.left + 34) sc.scrollLeft = Math.max(0, sc.scrollLeft - 12);
+    else if (clientX > sr.right - 34) sc.scrollLeft = sc.scrollLeft + 12;
+  }
+  d.ghost.style.transform = `translate(${clientX - d.x0}px,-5px) scale(1.03)`;
+  d.target = dropIndexAtX(clientX);
+  d.insert.style.left = (insertXForIndex(d.target) - 1) + 'px';
+}
+function armClipDrag() {
+  const d = clipDrag;
+  if (!d || d.armed) return;
+  d.armed = true;
+  if (d.node) d.node.classList.add('lifted');
+  const p = pps();
+  const w = Math.max(26, Math.round(d.dur * p) - 2);
+  const g = document.createElement('div');
+  g.className = 'clip-ghost';
+  g.style.left = Math.round(PAD + d.start * p) + 'px';
+  g.style.width = w + 'px';
+  g.style.backgroundImage = `url('${d.thumb || ''}')`;
+  g.innerHTML = `<span class="cg-idx">${d.from + 1}</span>`;
+  el.tlInner.appendChild(g);
+  const line = document.createElement('div');
+  line.className = 'tl-insert';
+  el.tlInner.appendChild(line);
+  d.ghost = g; d.insert = line; d.target = d.from;
+  moveClipDrag(d.x0);
+  if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { } }
+}
+function startClipDrag(x, y, c, node, pointerId) {
+  clearClipDrag();
+  const i = state.clips.indexOf(c);
+  clipDrag = {
+    id: c.id, from: i, node, x0: x, y0: y, dur: c.dur, start: c._start,
+    thumb: c.thumb, target: i, armed: false, pointerId: pointerId == null ? null : pointerId, timer: 0
+  };
+  clipDrag.timer = setTimeout(() => {
+    if (!clipDrag) return;
+    armClipDrag();
+    if (clipDrag.pointerId != null) {
+      try { el.tlInner.setPointerCapture(clipDrag.pointerId); } catch (err) { }
+    }
+  }, 180);
+}
+/* 끝났으면 true(드래그였음), false면 짧은 탭이었음 */
+function finishClipDrag(clientX, clientY) {
+  const d = clipDrag;
+  if (!d) { tlDrag = false; return false; }
+  if (!d.armed) {
+    const c = state.clips.find(x => x.id === d.id);
+    const dy = clientY != null ? Math.abs(clientY - d.y0) : 0;
+    clearClipDrag();
+    if (c && dy < 24) { select({ type: 'clip', id: c.id }); seek(c._start + .001); }
+    return true;
+  }
+  const from = d.from, target = d.target;
+  const moved = clientX != null ? Math.abs(clientX - d.x0) : 99;
+  clearClipDrag();
+  if (moved < 10) {
+    const c = state.clips.find(x => x.id === d.id);
+    if (c) { select({ type: 'clip', id: c.id }); seek(c._start + .001); }
+    return true;
+  }
+  if (target === from || target === from + 1) { toast('순서는 그대로예요 🙂'); return true; }
+  snapshot();
+  const removed = state.clips.splice(from, 1)[0];
+  if (!removed) return true;
+  const ni = target > from ? target - 1 : target;
+  state.clips.splice(ni, 0, removed);
+  recalc();
+  state.playhead = removed._start;
+  select({ type: 'clip', id: removed.id });
+  refreshAll(); render(); updateTimeUI();
+  revealClipInTimeline(removed);
+  syncMoveBar(); keepTimelineVisibleAboveBar();
+  toast(`${ni + 1}번째 컷으로 옮겼어요`, { undo: true });
+  return true;
+}
 
 /* ── 이벤트 ───────────────────────────────────────────────── */
 function bindEvents() {
@@ -3702,6 +4019,18 @@ function bindEvents() {
     const b = e.target.closest('[data-sticker]');
     if (b) addSticker(b.dataset.sticker);
   });
+  /* v3.1: 스티커·자막이 나올 구간을 한 번에 바꾸는 칩 */
+  [[el.ovToClip, 'clip'], [el.ovToAll, 'all'], [el.stkToClip, 'clip'], [el.stkToAll, 'all']].forEach(([b, mode]) => {
+    if (!b) return;
+    b.addEventListener('click', () => {
+      const o = selectedOverlay();
+      if (!o) { toast('먼저 스티커나 자막을 눌러 주세요'); return; }
+      snapshot();
+      setOverlayRange(o, mode);
+      refreshAll(); render();
+      toast(mode === 'clip' ? '이 컷 구간에만 나오게 했어요 📍' : '영상 전체에 나오게 했어요 🎬', { undo: true });
+    });
+  });
   el.stickerFile.addEventListener('change', async e => {
     const f = e.target.files[0];
     e.target.value = '';
@@ -3709,7 +4038,8 @@ function bindEvents() {
     const url = URL.createObjectURL(f);
     try {
       const im = await loadImage(url);
-      const o = { id: uid(), kind: 'sticker', img: im, size: 320, x: .5, y: .45, rot: 0, start: 0, end: total || 6, name: f.name.replace(/\.[^.]+$/, '').slice(0, 10) };
+      const r = newOverlayRange();
+      const o = { id: uid(), kind: 'sticker', img: im, size: 320, x: .5, y: .45, rot: 0, start: r.start, end: r.end, name: f.name.replace(/\.[^.]+$/, '').slice(0, 10) };
       state.overlays.push(o);
       select({ type: 'overlay', id: o.id }); switchTab('sticker'); refreshAll(); render();
       toast('내 이미지를 스티커로 붙였어요 🖼️');
@@ -3963,10 +4293,58 @@ function bindEvents() {
   window.addEventListener('pointermove', onCanvasMove, { passive: false });
   window.addEventListener('pointerup', onCanvasUp);
   window.addEventListener('pointercancel', onCanvasUp);
+  if (el.szHandle) {
+    el.szHandle.addEventListener('pointerdown', onSzDown, { passive: false });
+    el.szHandle.addEventListener('pointermove', onSzMove, { passive: false });
+    el.szHandle.addEventListener('pointerup', onSzUp);
+    el.szHandle.addEventListener('pointercancel', onSzUp);
+  }
   el.tlInner.addEventListener('pointerdown', onTimelineDown, { passive: false });
   window.addEventListener('pointermove', onTimelineMove, { passive: false });
-  window.addEventListener('pointerup', () => { tlDrag = false; });
-  window.addEventListener('pointercancel', () => { tlDrag = false; });
+  window.addEventListener('pointerup', e => {
+    if (e.pointerType === 'touch') return;
+    if (clipDrag) { finishClipDrag(e.clientX, e.clientY); return; }
+    tlDrag = false;
+  });
+  window.addEventListener('pointercancel', e => {
+    if (e.pointerType === 'touch') return;
+    clearClipDrag(); tlDrag = false;
+  });
+  /* v3.1: 아이폰 Safari 손가락 — 길게 누른 뒤(180ms) 끌면 컷 순서가 바뀝니다.
+     끌기 전에 손가락이 먼저 움직이면 드래그를 포기하고 평소처럼 타임라인을 스크롤합니다. */
+  el.tlInner.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) { if (clipDrag && !clipDrag.armed) clearClipDrag(); return; }
+    const t = e.touches[0];
+    if (!t) return;
+    tlDownAt(t.clientX, t.clientY, e.target, null, true);
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (clipDrag && clipDrag.armed) {
+      const t = e.touches[0];
+      e.preventDefault();
+      if (t) moveClipDrag(t.clientX);
+      return;
+    }
+    if (pinch || szDrag) { e.preventDefault(); return; }
+    if (clipDrag) {
+      const t = e.touches[0];
+      if (!t) return;
+      if (Math.hypot(t.clientX - clipDrag.x0, t.clientY - clipDrag.y0) > 8) clearClipDrag();   // 그냥 스크롤
+      return;
+    }
+    if (tlDrag) {
+      const t = e.touches[0];
+      if (!t) return;
+      e.preventDefault();
+      seekByX(t.clientX);
+    }
+  }, { passive: false });
+  document.addEventListener('touchend', e => {
+    const t = (e.changedTouches && e.changedTouches[0]) || null;
+    if (clipDrag) { finishClipDrag(t ? t.clientX : null, t ? t.clientY : null); return; }
+    tlDrag = false;
+  });
+  document.addEventListener('touchcancel', () => { clearClipDrag(); tlDrag = false; });
   window.addEventListener('resize', () => {
     PPS_CACHE = 0; TL_VIEW_W = 0;
     if (state.playing) setRenderScale(previewScale());
@@ -4108,9 +4486,11 @@ function init() {
   window.__yuni = {
     state, render, seek, addFiles, addText, addSticker, addSfx, startExport, pickMime,
     refreshAll, applyPreset, applyFont, select, toggleRecord, stopRecording, recalc,
+    setOverlayRange, overlayRangeLabel, newOverlayRange, currentClipForOverlay, hitOverlay, overlayVisibleAt,
     A, Music, startAudio, stopAudio, playSfx, BGM_PRESETS, SFX, GRADES, TRANS,
     STYLE_PRESETS, MOTIONS, setMotion, previewMotion, insertEmoji, motionDur, overlayMotion, QUICK_EMOJI,
     get total() { return total; },
+    get clipDragState() { return clipDrag ? { armed: clipDrag.armed, from: clipDrag.from, target: clipDrag.target } : null; },
     get musicOn() { return Music.on; }, get exportState() { return state.exporting; }
   };
 }
