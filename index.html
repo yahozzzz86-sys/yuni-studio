@@ -645,6 +645,7 @@ input[type=range]{touch-action:pan-y}
           </label>
           <p class="hint" id="bgmFileHint">폰 파일 앱에 있는 MP3·M4A·WAV를 그대로 쓸 수 있어요.</p>
           <div class="file-tag" id="bgmFileTag" hidden><span id="bgmFileName"></span><button class="bgm-play" id="bgmFilePlay">▶</button><button class="tag-x" id="bgmFileRemove">✕</button></div>
+          <p class="hint" id="bgmFileFade" hidden>시작·끝에서 0.35초씩 부드럽게 이어지고, 저장 영상에도 그대로 들어가요.</p>
           <div class="row" style="margin:12px 0 2px"><span class="sec-title" style="margin:0">음악 크기</span><span class="val" id="bgmVolVal">50%</span></div>
           <input type="range" id="bgmVol" min="0" max="100" value="50">
         </div>
@@ -2824,7 +2825,7 @@ const IDS = ['fileInput', 'stage', 'stageHint', 'delHandle', 'editHandle', 'cv',
   'bgRow', 'bgColorRow', 'outlineToggle', 'shadowToggle', 'styleHint',
   'motionRow', 'emojiRow', 'outlineColor', 'outlineW', 'outlineWVal', 'shadowColor', 'shadowStr', 'shadowStrVal',
   'textOpacity', 'opacityVal', 'lineHeight', 'lineHeightVal', 'letterSpacing', 'spacingVal',
-  'bgmList', 'bgmFile', 'bgmFileTag', 'bgmFileName', 'bgmFilePlay', 'bgmFileRemove', 'bgmVol', 'bgmVolVal',
+  'bgmList', 'bgmFile', 'bgmFileTag', 'bgmFileName', 'bgmFilePlay', 'bgmFileRemove', 'bgmFileFade', 'bgmVol', 'bgmVolVal',
   'vidVol', 'vidVolVal', 'recBtn', 'recLabel', 'recHint', 'voiceList', 'voiceVolWrap', 'voiceVol', 'voiceVolVal',
   'sfxGrid', 'sfxList', 'fitRow', 'zoomRange', 'zoomVal',
   'exportMask', 'expBar', 'expPct', 'expCancel', 'resultMask', 'resultVideo', 'resultInfo', 'resultSave', 'resultClose',
@@ -2914,7 +2915,12 @@ function refreshAll() {
   renderSfxList(); renderVoiceList(); markBgm();
   const hasFile = !!state.audio.file;
   el.bgmFileTag.hidden = !hasFile;
-  if (hasFile) el.bgmFileName.textContent = '🎵 ' + state.audio.file.name;
+  if (el.bgmFileFade) el.bgmFileFade.hidden = !hasFile;
+  if (hasFile) {
+    const f = state.audio.file;
+    const d = f.dur ? ' · ' + Math.floor(f.dur / 60) + ':' + String(Math.round(f.dur % 60)).padStart(2, '0') : '';
+    el.bgmFileName.textContent = '🎵 ' + f.name + d;
+  }
 }
 function refreshClipbar() {
   if (!el.clipTitle) return;
