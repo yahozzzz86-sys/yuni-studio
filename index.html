@@ -432,7 +432,7 @@ input[type=range]{touch-action:pan-y}
           <circle cx="8.6" cy="7.6" r="1.2" fill="#C87A65"/>
         </svg>
       </span>
-      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v3.2</span></h1>
+      <h1>유니 스튜디오<span style="font:600 10px/1 system-ui,sans-serif;color:#C87A65;background:#FBEDE7;border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:middle">v3.3</span></h1>
     </div>
     <label class="btn-add">＋ 사진·영상 넣기
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
@@ -1903,7 +1903,13 @@ function drawClip(clip, local, opt) {
     if (flt) cx.filter = flt;
   }
   if (ready) { try { cx.drawImage(el0, x, y, w, h); } catch (e) { } }
-  else { cx.fillStyle = '#EFE2D2'; cx.fillRect(0, 0, DW, DH); }
+  else {
+    /* v3.3: 아직 디코더가 프레임을 못 냈으면 빈 크림색 화면 대신 그 컷의 썸네일을 보여 줍니다.
+       (검은 화면·깜빡임 없이 바로 이어지고, 곧 진짜 영상으로 바뀝니다) */
+    const th = clipThumbImg(clip);
+    if (th) { try { cx.drawImage(th, x, y, w, h); } catch (e) { } }
+    else { cx.fillStyle = '#EFE2D2'; cx.fillRect(0, 0, DW, DH); }
+  }
   cx.filter = 'none';
   drawGradeTint(clip.grade, x, y, w, h);
   cx.restore();
@@ -2015,7 +2021,7 @@ function drawFrame(t) {
   const clip = state.clips[ov.idx];
   /* v3.0: 컷이 바뀌는 순간 새 영상의 첫 프레임이 아직 없으면 크림색/검정 빈 화면을 그리지 않고
      직전에 그리던 화면을 그대로 붙잡아 둡니다 (끊김·깜빡임 0). */
-  if (clip.kind === 'video' && (!clip.el || clip.el.readyState < 2)) { drawLastFrame(); return; }
+  if (clip.kind === 'video' && (!clip.el || clip.el.readyState < 2) && !clipThumbImg(clip)) { drawLastFrame(); return; }
   const local = ov.local;
   const trans = ov.trans;
   if (ov.out >= 0) {
@@ -2375,6 +2381,13 @@ function loadVideo(url) {
     v.muted = false;
     v.volume = 1;
     v.controls = false;
+    /* v3.3: 메타데이터가 도착하기 전에 이동 위치를 예약해 두면 그때 바로 맞춰 줍니다 */
+    v.addEventListener('loadedmetadata', () => {
+      if (v._pendingSeek != null) {
+        const at = v._pendingSeek; v._pendingSeek = null;
+        try { v.currentTime = at; } catch (e) { }
+      }
+    });
     // iOS Safari는 <video>가 문서에 붙어 있어야 프레임을 안정적으로 그려 줍니다(재생이 뚝뚝 끊기는 원인 중 하나).
     try {
       const sink = document.getElementById('mediaSink');
@@ -2409,6 +2422,13 @@ function makeThumb(c) {
     x.drawImage(c.el, (tw - sw * s) / 2, (th - sh * s) / 2, sw * s, sh * s);
     c.thumb = t.toDataURL('image/jpeg', .7);
   } catch (e) { }
+}
+/* v3.3: 영상이 아직 준비되지 않았을 때 대신 보여 줄 썸네일 그림 */
+function clipThumbImg(c) {
+  if (!c || !c.thumb) return null;
+  if (!c._thumbImg) { try { c._thumbImg = new Image(); c._thumbImg.src = c.thumb; } catch (e) { return null; } }
+  const im = c._thumbImg;
+  return (im && im.complete && im.naturalWidth) ? im : null;
 }
 function addClip(o) {
   const isVid = o.kind === 'video';
@@ -2454,6 +2474,8 @@ async function addFiles(list) {
   }
   if (n) {
     recalc(); fixOverlays(); state.sel = null;
+    /* v3.3: 여러 개를 넣었을 때는 지금 컷 주변만 남기고 나머지는 내려 둡니다 */
+    manageVideos(clipIndexAt(state.playhead));
     refreshAll(); render();
     toast(n + '개를 넣었어요 ✨');
     let first = false;
@@ -2503,11 +2525,13 @@ function syncMedia(t, live) {
           /* 새 컷이 시작될 때: 무음에서 짧게 올려 시작(딱 소리 방지) */
           v._holdPause = false;
           if (v.muted) { try { v.muted = false; } catch (e) { } }
-          try { v.currentTime = want; } catch (e) { }
+          /* v3.3: 예열로 이미 제 위치에 있으면 seek하지 않습니다.
+             아이폰에서 seek 한 번이 화면을 100~300ms 얼려 '사진처럼' 보이게 했어요. */
+          const tol0 = v._warmStarted ? .4 : .09;
+          if (Math.abs(v.currentTime - want) > tol0) seekVid(v, want);
           if (elemGain(v)) { try { elemGain(v).cancelScheduledValues(A.ctx.currentTime); elemGain(v).value = .0001; } catch (e) { } }
-          try { const p = v.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
-          if (v._duckTimer) clearTimeout(v._duckTimer);
-          v._duckTimer = 0;
+          if (v._duckTimer) { clearTimeout(v._duckTimer); v._duckTimer = 0; }
+          safePlay(v);                       // v3.3: 아이폰에서 거부되면 무음으로 시작하며 살림
           fadeElem(v, 1, .13);
         } else {
           /* 예열(pre-warm) 때문에 몇 프레임앞서 있을 수 있어요. 그 정도는 그대로 두고,
@@ -2521,12 +2545,12 @@ function syncMedia(t, live) {
           if (wasWarm) fadeElem(v, 1, .13);          // 예열된 컷: 0.13초에 걸쳐 소리를 올리며 이어서 재생
           const tol = state.exporting ? .45 : .9;
           if (outIdx < 0 && !v.seeking && Math.abs(v.currentTime - want) > tol) {
-            try { v.currentTime = want; } catch (e) { }
+            seekVid(v, want);
           }
         }
       } else {
         if (!v.paused) duckPause(v);
-        if (Math.abs(v.currentTime - want) > .08) { try { v.currentTime = want; } catch (e) { } }
+        if (Math.abs(v.currentTime - want) > .08) { seekVid(v, want); }
       }
     } else if (i === outIdx && c.el !== activeEl) {
       /* 지금 걷어내는 중인 이전 컷: 소리는 0.09초 크로스페이드로 줄이되,
@@ -2587,6 +2611,159 @@ function syncMedia(t, live) {
     if (live && !s._played && t >= s.at && t < s.at + .45) { s._played = true; playSfx(s.kind); }
   });
 }
+/* ── v3.3: 아이폰 영상 안정화 (핵심 수정) ─────────────────────
+   아이폰 사파리(WebKit)는 두 가지 벽이 있습니다.
+   ① 손가락으로 누른 '그 순간'이 아니면 소리가 있는 play()를 거부합니다(NotAllowedError).
+      그래서 두 번째 컷부터 play()가 조용히 실패해 **첫 프레임에서 사진처럼 멈춘** 것이었어요.
+   ② 동시에 디코딩할 수 있는 <video> 개수에 한계가 있습니다. 영상 12개를 한꺼번에
+      메모리에 올려 두면 뒤쪽 영상은 프레임을 아예 내놓지 못합니다.
+   그래서
+   · 재생 버튼을 누른 손가락 안에서 모든 영상을 무음으로 한 번 재생→정지해 재생 허가를 받아 두고,
+   · 지금 컷 주변 3~4개만 메모리에 올리고 나머지는 src를 떼어 디코더를 비우고,
+   · play()가 거부되면 무음으로 먼저 시작한 뒤 소리를 켜고,
+   · 그래도 멈춰 있으면 감시하다가 스스로 다시 붙입니다. */
+const VID_BACK = 1, VID_AHEAD = 2;
+let _vidTickAt = 0, _blockedToastAt = 0;
+
+function seekVid(v, t) {
+  if (!v) return;
+  if (v.readyState >= 1) {
+    if (Math.abs(v.currentTime - t) > .02) { try { v.currentTime = t; } catch (e) { } }
+  } else v._pendingSeek = t;
+}
+/* 손가락이 닿아 있는 지금, 이 영상에 '재생 허가'를 받아 둡니다 (아이폰 필수) */
+function primeVid(v) {
+  if (!v || v._primed || v._released) return;
+  if (!v.paused) { v._primed = 1; return; }
+  let src = '';
+  try { src = v.currentSrc || v.src || ''; } catch (e) { }
+  if (!src) return;
+  v._primed = 1;
+  const wasMuted = v.muted, wasAt = v.currentTime || 0;
+  try { v.muted = true; } catch (e) { }
+  let p = null;
+  try { p = v.play(); } catch (e) { }
+  const done = () => {
+    try { v.pause(); } catch (e) { }
+    try { if (wasAt > .02) v.currentTime = wasAt; } catch (e) { }
+    try { v.muted = wasMuted; } catch (e) { }
+  };
+  if (p && p.then) p.then(done).catch(() => { v._primed = 0; try { v.muted = wasMuted; } catch (e) { } });
+  else done();
+}
+function primeAllVideos() {
+  state.clips.forEach(c => { if (c.kind === 'video' && c.el && !c.el._released) primeVid(c.el); });
+}
+/* 재생이 막히면 무음으로 먼저 시작하고, 재생이 시작되면 소리를 켭니다. */
+function safePlay(v, sound) {
+  if (!v) return;
+  v._blocked = 0;
+  let p = null;
+  try { p = v.play(); } catch (e) { }
+  if (!p || !p.then) return;
+  p.then(() => {
+    if (sound !== false && v.muted) { try { v.muted = false; } catch (e) { } }
+  }).catch(err => {
+    if (err && err.name === 'NotAllowedError') {
+      try { v.muted = true; } catch (e) { }
+      let p2 = null;
+      try { p2 = v.play(); } catch (e) { }
+      if (p2 && p2.then) {
+        p2.then(() => {
+          if (sound !== false) setTimeout(() => { try { v.muted = false; } catch (e) { } }, 60);
+        }).catch(() => { v._blocked = 1; });
+      }
+    } else if (err && err.name !== 'AbortError') v._blocked = 1;
+  });
+}
+/* 화면에서 먼 영상은 메모리에서 내려 디코더를 비웁니다 (아이폰 영상 개수 한계 대응) */
+function releaseVid(clip) {
+  const v = clip && clip.el;
+  if (!v || v._released || v._keep) return;
+  v._released = 1;
+  try { v.pause(); } catch (e) { }
+  v._primed = 0; v._warmKey = ''; v._warmSeek = 0; v._warmPlay = 0; v._warmStarted = 0;
+  v._holdPause = false; v._blocked = 0; v._wc = null; v._fixAt = 0;
+  if (v._duckTimer) { clearTimeout(v._duckTimer); v._duckTimer = 0; }
+  try { v.removeAttribute('src'); v.load(); } catch (e) { }
+}
+function loadVid(clip, at) {
+  const v = clip && clip.el;
+  if (!v) return;
+  if (!v._released) { if (at != null) seekVid(v, at); return; }
+  v._released = 0;
+  v._primed = 0; v._wc = null;
+  v.preload = 'auto';
+  if (at != null) v._pendingSeek = at;
+  try { v.src = clip.url; v.load(); } catch (e) { }
+}
+/* 지금 컷 ±주변만 살려 두고 나머지는 내립니다 (분할한 컷이 같은 영상을 써도 안전) */
+function manageVideos(idx) {
+  const now = performance.now();
+  if (now - _vidTickAt < 250) return;
+  _vidTickAt = now;
+  const vids = state.clips.filter(c => c.kind === 'video' && c.el);
+  if (!vids.length) return;
+  const keep = new Set();
+  const ahead = state.exporting ? 3 : VID_AHEAD;
+  for (let k = -VID_BACK; k <= ahead; k++) {
+    const c = state.clips[idx + k];
+    if (c && c.kind === 'video' && c.el) keep.add(c.el);
+  }
+  const ov = overlapAt(state.playhead);
+  if (ov.out >= 0) { const o = state.clips[ov.out]; if (o && o.el) keep.add(o.el); }
+  vids.forEach(c => { c.el._keep = keep.has(c.el); });
+  vids.forEach(c => {
+    const v = c.el;
+    if (v._keep) {
+      if (v._released) {
+        /* 다시 올릴 때는 지금 재생바 위치(또는 컷 시작)로 맞춰 둡니다 */
+        const at = (idx >= 0 && state.clips[idx] === c) ? (c.start + clamp(state.playhead - c._start, 0, Math.max(0, c.dur - .05))) : c.start;
+        loadVid(c, at);
+      } else if (v.preload !== 'auto') { try { v.preload = 'auto'; } catch (e) { } }
+    } else if (!v._released) releaseVid(c);
+  });
+}
+/* 재생 중인 영상이 '사진처럼' 멈추면 스스로 다시 붙입니다 */
+function watchVideo(cc, t) {
+  const v = cc && cc.kind === 'video' ? cc.el : null;
+  if (!v || v._released) return;
+  const now = performance.now();
+  if (!v._wc || v._wcKey !== cc.id) {
+    v._wc = { at: now, ct: v.currentTime };
+    v._wcKey = cc.id;
+    return;
+  }
+  if (now - v._wc.at < 450) return;
+  const moved = Math.abs(v.currentTime - v._wc.ct) > .03;
+  v._wc = { at: now, ct: v.currentTime };
+  if (moved && !v.paused) {
+    if (v.muted && !v._blocked) { try { v.muted = false; } catch (e) { } }
+    return;
+  }
+  if (v.seeking) return;
+  if (v.muted) { try { v.muted = false; } catch (e) { } }
+  if (now - (v._fixAt || 0) < 1200) return;
+  v._fixAt = now;
+  const want = cc.start + clamp(t - cc._start, 0, Math.max(.05, cc.dur - .03));
+  if (v.readyState < 1 || v.error) {
+    try { v.pause(); v.removeAttribute('src'); } catch (e) { }
+    v._released = 1;
+    loadVid({ el: v, url: cc.url }, want);
+    setTimeout(() => { if (state.playing && v.readyState >= 2) safePlay(v); }, 240);
+  } else if (v.paused) {
+    if (Math.abs(v.currentTime - want) > .3) seekVid(v, want);
+    safePlay(v);
+  } else {
+    seekVid(v, want);
+    safePlay(v);
+  }
+  if (v._blocked && now - _blockedToastAt > 8000) {
+    _blockedToastAt = now;
+    toast('영상 재생이 잠깐 막혔어요. ▶ 를 한 번 더 눌러 주세요', { ms: 3000 });
+  }
+}
+
 /* ── 다음 영상 미리 예열(pre-warm) ─────────────────────────────
    iOS Safari는 <video>가 방금 시작할 때 첫 프레임을 그리는 데 시간이 걸려서
    컷이 바뀌는 순간 검은 프레임이나 멈칫거림이 생깁니다.
@@ -2609,6 +2786,8 @@ function resetAllWarm() {
   state.clips.forEach(c => { if (c.kind === 'video') resetWarm(c.el); });
 }
 function warmTick(t, idx, ov, live) {
+  /* v3.3: 재생 중이든 멈춰 있든, 지금 컷 주변만 영상을 올리고 나머지는 내립니다 */
+  manageVideos(idx);
   if (!live) { if (state.clips.some(c => c.kind === 'video' && (c.el._warmSeek || c.el._warmStarted))) resetAllWarm(); return; }
   const cur = idx >= 0 ? state.clips[idx] : null;
   const next = cur ? state.clips[idx + 1] : null;
@@ -2622,6 +2801,7 @@ function warmTick(t, idx, ov, live) {
   });
   if (!target || !cur || target === curEl) return;
   if (target._holdPause) return;                       // 아직 걷어내는 중인 영상은 건드리지 않음
+  if (target._released) return;                        // 아직 메모리에 안 올라온 영상 (manageVideos가 올림)
   const remain = (cur._start + cur.dur) - t;
   if (remain > WARM.seek || remain < -.05) { if (target._warmStarted) resetWarm(target); return; }
   const key = next.id + '@' + next.start.toFixed(3);
@@ -2632,10 +2812,12 @@ function warmTick(t, idx, ov, live) {
   if (!target._warmSeek) {
     target._warmSeek = 1;
     try { target.preload = 'auto'; } catch (e) { }
-    /* v3.2: 시작 지점이 0이면 굳이 seek하지 않습니다(아이폰에서 seek 한 번이 크게 끊겨요). */
-    if (next.start > .02 && Math.abs(target.currentTime - next.start) > .04) {
-      try { target.currentTime = next.start; } catch (e) { }
-    }
+    /* v3.3: 컷 직전에 미리 재생을 시작하면 그만큼 앞부분이 잘려 나가 '이어짐'이
+       어색했습니다. 시작할 시간만큼 더 앞에서 출발시켜 컷 순간에 정확히
+       next.start 프레임이 되도록 맞춥니다. (0에서 시작하면 그냥 0) */
+    const lead = Math.min(WARM.play, Math.max(0, remain));
+    const from = Math.max(0, next.start - lead);
+    if (from > .02 && Math.abs(target.currentTime - from) > .04) seekVid(target, from);
   }
   if (remain <= WARM.play && !target._warmPlay) {
     target._warmPlay = 1;
@@ -2645,7 +2827,7 @@ function warmTick(t, idx, ov, live) {
     if (g && A.ctx) { try { g.cancelScheduledValues(A.ctx.currentTime); g.value = .0001; } catch (e) { } }
     else { try { target.muted = true; } catch (e) { } }
     if (target._duckTimer) { clearTimeout(target._duckTimer); target._duckTimer = 0; }
-    try { const p = target.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+    safePlay(target, false);                            // v3.3: 거부돼도 무음 재생으로 살림
     target._warmStarted = 1;
   }
 }
@@ -3614,6 +3796,9 @@ function play() {
   cancelAnimationFrame(motionRAF); state.motionPreview = false;
   A.init(); A.resume();
   ensureRoutes();
+  /* v3.3: 손가락이 닿아 있는 지금 모든 영상에 재생 허가를 받아 둡니다.
+     (이걸 빼면 아이폰에서 두 번째 영상부터 play()가 거부되어 사진처럼 멈춥니다) */
+  primeAllVideos();
   stopPreview();
   if (previewFile) stopFilePreview();
   if (state.playhead >= total - .02) state.playhead = 0;
@@ -3635,6 +3820,8 @@ function playLoop() {
   // 매 프레임 video.currentTime을 다시 지정하면 iOS Safari는 키프레임부터 다시 풀어야 해서 화면이 뚝뚝 끊겨요.
   const ci = clipIndexAt(state.playhead);
   const cc = ci >= 0 ? state.clips[ci] : null;
+  /* v3.3: 영상이 '사진처럼' 멈춰 있으면 감시하다가 스스로 다시 재생합니다 */
+  if (cc && cc.kind === 'video') watchVideo(cc, state.playhead);
   if (cc && cc.kind === 'video') {
     const v = cc.el;
     if (!v.paused && !v.seeking && v.readyState >= 2) {
@@ -3835,6 +4022,8 @@ async function startExport() {
 
   A.init(); A.resume();
   ensureRoutes();
+  /* v3.3: 저장도 손가락이 닿은 지금 모든 영상에 재생 허가를 먼저 받아 둡니다 */
+  primeAllVideos();
   if (state.playing) pause();
   stopPreview(); stopFilePreview();
   state.exporting = true;
@@ -3856,13 +4045,23 @@ async function startExport() {
     try { A.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t)); } catch (e) { }
   }
   let rec;
+  let audioDropped = false;
   try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 7000000, audioBitsPerSecond: 128000 }); }
   catch (e) {
-    try { rec = new MediaRecorder(stream); } catch (e2) { failExport('녹화를 시작하지 못했어요.'); return; }
+    try { rec = new MediaRecorder(stream); }
+    catch (e2) {
+      /* v3.3: 사파리에서는 소리 트랙을 못 담는 경우가 있어, 영상만이라도 저장합니다 */
+      try {
+        const vOnly = new MediaStream(stream.getVideoTracks());
+        rec = new MediaRecorder(vOnly, { mimeType: mime, videoBitsPerSecond: 7000000 });
+        stream = vOnly; audioDropped = true;
+      } catch (e3) { failExport('녹화를 시작하지 못했어요.'); return; }
+    }
   }
   const chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const stopped = new Promise(res => { rec.onstop = () => res(); });
+  rec.onerror = () => { exportCancel = true; };
   try { rec.start(200); } catch (e) { failExport('녹화를 시작하지 못했어요.'); return; }
 
   let wake = null;
@@ -3898,6 +4097,7 @@ async function startExport() {
   el.exportMask.hidden = true;
   el.expBar.style.width = '0%';
   if (exportCancel) { toast('영상 만들기를 그만뒀어요'); state.playhead = 0; render(); refreshAll(); return; }
+  if (audioDropped) toast('이 브라우저에서는 소리 없이 저장됐어요', { ms: 3600 });
   const blob = new Blob(chunks, { type: mime });
   if (!blob.size) { toast('영상을 만들지 못했어요. 한 번 더 시도해 주세요.'); return; }
   showResult(blob, mime);
@@ -4225,6 +4425,16 @@ function finishClipDrag(clientX, clientY) {
 
 /* ── 이벤트 ───────────────────────────────────────────────── */
 function bindEvents() {
+  /* v3.3: 화면을 어디든 처음 누를 때 모든 영상에 재생 허가를 미리 받아 둡니다 (아이폰) */
+  document.addEventListener('pointerdown', () => {
+    if (state.playing || state.exporting) return;
+    A.init(); A.resume();
+    primeAllVideos();
+  }, true);
+  /* v3.3: 폰이 화면을 가리면(다른 앱으로 전환) 재생을 멈춰 디코더를 지킵니다 */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.playing) pause();
+  });
   el.fileInput.addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
   el.playBtn.addEventListener('click', togglePlay);
   el.saveBtn.addEventListener('click', startExport);
