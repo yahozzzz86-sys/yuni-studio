@@ -4013,6 +4013,10 @@ function pickMime() {
   return null;
 }
 let exportCancel = false, lastBlobUrl = null, shareFile = null;
+/* 저장 화질 상향(v3.3 개선). 1080×1920·30fps를 아이폰 사진첩에서 다시 인코딩해도 뭉개지지 않도록
+   비트레이트를 7Mbps → 15Mbps로, 소리도 128k → 192k로 올렸습니다.
+   (예전 값은 자막이 많은 장면·초콜릿 진열대처럼 디테일이 많은 화면에서 블록이 보였어요) */
+const EXPORT_VIDEO_BPS = 15000000, EXPORT_AUDIO_BPS = 192000;
 async function startExport() {
   if (state.exporting) return;
   if (!state.clips.length) { toast('먼저 사진이나 영상을 넣어 주세요 🙂'); return; }
@@ -4046,14 +4050,14 @@ async function startExport() {
   }
   let rec;
   let audioDropped = false;
-  try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 7000000, audioBitsPerSecond: 128000 }); }
+  try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: EXPORT_VIDEO_BPS, audioBitsPerSecond: EXPORT_AUDIO_BPS }); }
   catch (e) {
     try { rec = new MediaRecorder(stream); }
     catch (e2) {
       /* v3.3: 사파리에서는 소리 트랙을 못 담는 경우가 있어, 영상만이라도 저장합니다 */
       try {
         const vOnly = new MediaStream(stream.getVideoTracks());
-        rec = new MediaRecorder(vOnly, { mimeType: mime, videoBitsPerSecond: 7000000 });
+        rec = new MediaRecorder(vOnly, { mimeType: mime, videoBitsPerSecond: EXPORT_VIDEO_BPS });
         stream = vOnly; audioDropped = true;
       } catch (e3) { failExport('녹화를 시작하지 못했어요.'); return; }
     }
@@ -4069,6 +4073,7 @@ async function startExport() {
 
   startAudio(0);
   const t0 = performance.now();
+  let lastPct = -1;
   await new Promise(resolve => {
     function step() {
       if (exportCancel) { resolve(); return; }
@@ -4076,9 +4081,13 @@ async function startExport() {
       if (t >= total) { resolve(); return; }
       state.playhead = t;
       render();
+      /* 진행률 글자는 값이 바뀔 때만 씁니다 (매 프레임 DOM 쓰기가 아이폰에서 그리기 시간을 잡아먹었어요) */
       const pct = Math.min(99, Math.round(t / total * 100));
-      el.expBar.style.width = pct + '%';
-      el.expPct.textContent = pct + '%';
+      if (pct !== lastPct) {
+        lastPct = pct;
+        el.expBar.style.width = pct + '%';
+        el.expPct.textContent = pct + '%';
+      }
       requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
